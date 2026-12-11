@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-11-v2">
+<meta name="app-version" content="2026-12-11-v3">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -506,9 +506,14 @@ body{background:var(--lp-bg) !important}
 .t-block.t-notrunning .t-name{color:#8b96a0}
 .nr-name{text-decoration:line-through;text-decoration-thickness:1.5px}
 .nr-badge{display:inline-block;margin-left:8px;background:#e9edf0;color:#6b7680;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 7px;border-radius:4px;text-decoration:none;vertical-align:middle}
+/* One date only: the clinic is canceled. Not a staffing gap. */
+.t-block.t-canceled{background:#f4f5f7;border-color:#d5d8de;opacity:.92}
+.t-block.t-canceled .t-name{color:#5c6670}
+.nr-badge.nr-canceled{background:#3D4450;color:#fff}
 /* One-date coverage label. Same note colors as the team-notes banner. */
 .cov-badge{flex:1 1 100%;margin-top:2px;background:#FFF7DB;border:1px solid #F0D97A;color:#6b4e00;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.1px;line-height:1.35;padding:6px 8px;border-radius:6px;text-transform:none}
 .cov-badge.needs-sub{background:#FFF1F0;border-color:#F5C2C0;color:#8C2F2F}
+.cov-badge.canceled{background:#F4F5F7;border-color:#C5CAD3;color:#3D4450}
 /* Scheduled coach stays visible, but the shift is marked off and still needs a sub. */
 .chip-needssub{background:#FFF1F0 !important;color:#8C2F2F !important;border-color:#F5C2C0 !important}
 .chip-needssub .ns-name{text-decoration:line-through;text-decoration-thickness:1.5px}
@@ -1912,7 +1917,9 @@ function printWeek(){
     const dateISO=_iso(dt);
     (ACTIVE_SCHEDULE[d]||[]).forEach(s=>{
       const view=displaySlot(s, dateISO);
-      const chips=view.coaches.map(c=>(view._needsSub||[]).indexOf(c)>-1 ? c+' OFF' : c).join(', ');
+      const chips=view._canceled
+        ? '(canceled — no coaches working)'
+        : view.coaches.map(c=>(view._needsSub||[]).indexOf(c)>-1 ? c+' OFF' : c).join(', ');
       const note=view._coverageNotes.length ? `<br><span style="margin-left:1rem;color:#6b4e00">${view._coverageNotes.map(_esc).join(' · ')}</span>` : '';
       const ct=(s.courts!=null)?s.courts:(DEFAULT_COURTS[s.type]||1);
       html+=`<div style="margin:4px 0;font-size:12px;line-height:1.4"><b>${s.time}</b> &nbsp; ${s.name||s.program||""} <span style="color:#666">(${ct} courts, ${workedCount(view)} coaches)</span><br><span style="margin-left:1rem">${chips}</span>${note}</div>`;
@@ -1977,9 +1984,11 @@ function metaHtml(s){
   const ct = courtsFor(s);
   const cn = workedCount(s);
   const diff = cn - ct; // negative = short, 0 = perfect, positive = over
-  const short = diff < 0;
+  const canceled = !!s._canceled;
+  const short = !canceled && diff < 0;
   let cnCls = '';
-  if(diff > 0) cnCls = 'over';
+  if(canceled) cnCls = '';
+  else if(diff > 0) cnCls = 'over';
   else if(diff === 0) cnCls = 'perfect';
   else if(diff === -1) cnCls = 'short1';
   else cnCls = 'short2'; // -2 or worse
@@ -1989,7 +1998,7 @@ function metaHtml(s){
   // but intentionally NOT displayed in the app.
   return `<div class="t-meta">`
     +`<span class="meta-pill ${courtsCls}" title="${ct} court${ct===1?'':'s'}"><span class="mi">${courtSvg}</span>${ct}</span>`
-    +`<span class="meta-pill coach ${cnCls}" title="${cn} coach${cn===1?'':'es'}"><span class="mi ppl">👥</span>${cn}</span>`
+    +`<span class="meta-pill coach ${cnCls}" title="${canceled?'Canceled — nobody working':cn+' coach'+(cn===1?'':'es')}"><span class="mi ppl">👥</span>${cn}</span>`
     +`</div>`;
 }
 
@@ -2023,15 +2032,7 @@ function renderSchedule(day){
     const view = displaySlot(s, _dayISO);
     const row=document.createElement('div');
     row.className='t-row';
-    const nr = notRunning(view.name||view.program||'');
-    const chips = nr
-      ? view.coaches.map(c=>(view._needsSub||[]).indexOf(c)>-1
-          ? coachChip(c, view)
-          : `<span class="chip chip-noshow">${_esc(c)}</span>`).join('')
-      : view.coaches.map(c=>coachChip(c, view)).join('');
-    const nrBadge = nr ? `<span class="nr-badge">${_esc(nr.note)}</span>` : '';
-    const nameTxt = nr ? `<span class="nr-name">${_esc(view.name||view.program||"")}</span>` : _esc(view.name||view.program||"");
-    row.innerHTML=`<div class="t-time">${_esc(view.time)}</div><div class="t-block ${view.type}${nr?' t-notrunning':''}"><div class="t-name">${nameTxt}${nrBadge}</div>${metaHtml(view)}${coverageBadgeHtml(view._coverageNotes)}<div class="t-chips">${chips}</div></div>`;
+    row.innerHTML=`<div class="t-time">${_esc(view.time)}</div><div class="t-block ${slotBlockClass(view)}"><div class="t-name">${slotNameHtml(view)}</div>${metaHtml(view)}${coverageBadgeHtml(view._coverageNotes)}<div class="t-chips">${slotChipsHtml(view)}</div></div>`;
     tl.appendChild(row);
   });
 }
@@ -2325,16 +2326,22 @@ function absentFor(dateISO, clinic){
 // "Name OFF (reason), needs sub (this week only)".
 // { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'Comp Clinic',
 //   original:'Stevie D', needsSub:true, reason:'vacation' }
+// Whole clinic canceled that date only. Working count is 0, nobody is shown
+// as working, and needs-sub flags on that clinic are suppressed.
+// { date:'YYYY-MM-DD', time:'6:30-8:30pm', clinic:'TT Comp',
+//   canceled:true, reason:'holiday party' }
 const COVERAGE_OVERRIDES = [
   // Fri Dec 11 only. Andrew W is on vacation all day. Nick F is off the
   // 4-5:30pm TT Orange 2 Green only. Kris W covers that clinic for both of
   // them and is not added to Comp Clinic (Andrew is not on its template).
-  // Andrew's other Friday slots stay OFF and need a sub. Do not edit FALL_BASE.
+  // 6:30-8:30pm TT Comp is canceled for the holiday party, so there is
+  // nothing to cover. College Pathway still shows Andrew OFF and needs a sub.
+  // Do not edit FALL_BASE.
   { date:'2026-12-11', time:'4-5:30pm', clinic:'TT Orange 2 Green',
     original:'Andrew W', alsoOff:['Nick F'], cover:'Kris W', keepOff:true,
     note:'Coverage change (this week only): Kris W. for Andrew W. and Nick F.' },
   { date:'2026-12-11', time:'6:30-8:30pm', clinic:'TT Comp',
-    original:'Andrew W', needsSub:true, reason:'vacation' },
+    canceled:true, reason:'holiday party' },
   { date:'2026-12-11', time:'8:30-10pm', clinic:'College Pathway Clinic',
     original:'Andrew W', needsSub:true, reason:'vacation' },
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
@@ -2360,6 +2367,11 @@ function _needsSubText(o){
   const why = o.reason ? ` (${o.reason})` : '';
   return `${who} OFF${why}, needs sub (this week only)`;
 }
+function _cancelText(o){
+  if(o.note) return o.note;
+  const why = String(o.reason||'').trim();
+  return why ? `Canceled today: ${why} (this week only)` : 'Canceled today (this week only)';
+}
 function _offNames(o){
   const names = [];
   if(o.original) names.push(o.original);
@@ -2377,7 +2389,19 @@ function _coverChangeText(o){
 }
 function applyCoverageOverrides(slot, dateISO){
   const hits = coverageOverridesFor(dateISO, slot);
-  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [], needsSub: [], coveredOff: [] };
+  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [], needsSub: [], coveredOff: [], canceled: false };
+  const cancel = hits.find(o=>o.canceled);
+  if(cancel){
+    // Nothing to cover. Keep the names so the row still shows who was
+    // scheduled, but drop needs-sub flags and do not mark anyone working.
+    return {
+      coaches: slot.coaches.slice(),
+      notes: [_cancelText(cancel)],
+      needsSub: [],
+      coveredOff: [],
+      canceled: true
+    };
+  }
   const coaches = slot.coaches.slice();
   const notes = [];
   const needsSub = [];
@@ -2409,7 +2433,7 @@ function applyCoverageOverrides(slot, dateISO){
     const why = o.reason ? ` (${o.reason})` : '';
     notes.push(o.note || `Coverage change (this week only): ${o.cover}. for ${o.original}.${why}`);
   });
-  return { coaches, notes, needsSub, coveredOff };
+  return { coaches, notes, needsSub, coveredOff, canceled: false };
 }
 function displaySlot(slot, dateISO){
   const applied = applyCoverageOverrides(slot, dateISO);
@@ -2418,17 +2442,46 @@ function displaySlot(slot, dateISO){
     _absent: absentFor(dateISO, slot.name||slot.program||''),
     _coverageNotes: applied.notes,
     _needsSub: applied.needsSub,
-    _coveredOff: applied.coveredOff || []
+    _coveredOff: applied.coveredOff || [],
+    _canceled: !!applied.canceled
   });
+}
+function clinicLabel(view){ return (view && (view.name||view.program)) || ''; }
+function slotBlockClass(view){
+  if(view._canceled) return `${view.type||''} t-canceled`;
+  if(notRunning(clinicLabel(view))) return `${view.type||''} t-notrunning`;
+  return view.type || '';
+}
+function slotNameHtml(view){
+  const label = _esc(clinicLabel(view));
+  if(view._canceled) return `<span class="nr-name">${label}</span><span class="nr-badge nr-canceled">Canceled</span>`;
+  const nr = notRunning(clinicLabel(view));
+  if(nr) return `<span class="nr-name">${label}</span><span class="nr-badge">${_esc(nr.note)}</span>`;
+  return label;
+}
+function slotChipsHtml(view, mineAbbr){
+  if(view._canceled){
+    return (view.coaches||[]).map(c=>`<span class="chip chip-noshow" title="Clinic canceled — not working">${_esc(c)}</span>`).join('');
+  }
+  if(notRunning(clinicLabel(view))){
+    return (view.coaches||[]).map(c=>(view._needsSub||[]).indexOf(c)>-1
+      ? coachChip(c, view, mineAbbr)
+      : `<span class="chip chip-noshow">${_esc(c)}</span>`).join('');
+  }
+  return (view.coaches||[]).map(c=>coachChip(c, view, mineAbbr)).join('');
 }
 function coverageBadgeHtml(notes){
   if(!notes || !notes.length) return '';
   return notes.map(n=>{
-    const cls = /needs sub/i.test(String(n)) ? 'cov-badge needs-sub' : 'cov-badge';
+    const text = String(n);
+    const cls = /^Canceled today/i.test(text) ? 'cov-badge canceled'
+      : /needs sub/i.test(text) ? 'cov-badge needs-sub'
+      : 'cov-badge';
     return `<div class="${cls}">${_esc(n)}</div>`;
   }).join('');
 }
 function workedCount(s){
+  if(s._canceled) return 0;
   if(notRunning(s.name||s.program||'')) return 0;
   const absent = s._absent || [];
   const off = s._needsSub || [];
@@ -2447,7 +2500,8 @@ const TEAM_NOTES = [
   {who:'GALA CLOSURE \u2014 Thu Oct 22 to Sun Oct 25', what:'Everything is off those four days EXCEPT the outdoor clinics listed below. That includes TT1 and Comp Clinic Thursday, Munchkins and TT Comp Friday, TT Comp Saturday, plus Team United and all adult clinics Thursday through Sunday. The board already shows only what is running. Normal programming resumes Monday Oct 26. Families use the standard make-up form and select Gala Closure.', start:'2026-10-16', end:'2026-10-25'},
   {who:'COLLEGE SHOWCASE \u2014 Sat Nov 7, 1:30-3:30pm', what:'The showcase runs INDOORS. TT Comp runs at the same time and moves OUTSIDE. Showcase coaches: Ahmed A, Anna M, Scotty S, Joe H, Nick F and Coach T. TT Comp: Kris W, Kein W, Stevie D, Sean T, Shevi A and Lorie.', start:'2026-11-02', end:'2026-11-07'},
   {who:'Andrew W', what:'out sick today, Monday November 16. Shevi A covers his TT Comp 4-6pm.', start:'2026-11-16', end:'2026-11-16'},
-  {who:'Andrew W', what:'on vacation all day Friday, December 11 (this week only). Kris W covers the 4-5:30pm TT Orange 2 Green for Andrew W and Nick F (both OFF). Andrew\u2019s other Friday clinics show him OFF and need a sub. Nick F\u2019s other Friday clinics are unchanged.', start:'2026-12-11', end:'2026-12-11'},
+  {who:'Andrew W', what:'on vacation all day Friday, December 11 (this week only). Kris W covers the 4-5:30pm TT Orange 2 Green for Andrew W and Nick F (both OFF). The 6:30-8:30pm TT Comp is canceled for the holiday party, so Andrew is not flagged there and no sub is needed. The 8:30-10pm College Pathway still shows him OFF and needs a sub.', start:'2026-12-11', end:'2026-12-11'},
+  {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
 ];
@@ -2821,9 +2875,15 @@ function onDateChange(n,dateStr){
   const sel=picker.querySelector('select');
   sel.innerHTML='<option value="">+ Add a session needing coverage...</option>';
   ACTIVE_SCHEDULE[day].forEach((s,idx)=>{
+    const view=displaySlot(s, dateStr);
     const opt=document.createElement('option');
     opt.value=idx;
-    opt.textContent=`${s.time} · ${s.name||s.program||""}`;
+    if(view._canceled){
+      opt.textContent=`${s.time} · ${s.name||s.program||""} — canceled`;
+      opt.disabled=true;
+    } else {
+      opt.textContent=`${s.time} · ${s.name||s.program||""}`;
+    }
     sel.appendChild(opt);
   });
   picker.style.display='block';
@@ -3060,6 +3120,7 @@ function countMyShifts(coach){
       const view=displaySlot(s, dateISO);
       const on=view.coaches.some(c=>c===coach.abbr || c.startsWith(coach.abbr+' ('));
       if(!on) return;
+      if(view._canceled) return;
       if((view._needsSub||[]).indexOf(coach.abbr)>-1) return;
       n++;
     });
@@ -3127,7 +3188,7 @@ function showMine(){
       .filter(s=>s.coaches.some(c=>c===coach.abbr || c.startsWith(coach.abbr+' (')));
     if(!sessions.length) return;
     totalSessions+=sessions.length;
-    const workingN=sessions.filter(s=>(s._needsSub||[]).indexOf(coach.abbr)===-1).length;
+    const workingN=sessions.filter(s=>!s._canceled && (s._needsSub||[]).indexOf(coach.abbr)===-1).length;
     const countLabel=workingN ? `${workingN} session${workingN>1?'s':''}` : 'off';
     const wrap=document.createElement('div');
     wrap.className='day-avail';
@@ -3141,8 +3202,8 @@ function showMine(){
       const noteMatch=myChip&&myChip.match(/\((.+)\)/);
       const note=noteMatch?` <span style="font-size:11px;color:var(--red);font-weight:500">· ${noteMatch[1]}</span>`:'';
       // include the viewing coach so the chips match the coach count; highlight them in green
-      const others=s.coaches.map(c=>coachChip(c, s, myChip)).join('');
-      row.innerHTML=`<div class="t-time">${_esc(s.time)}</div><div class="t-block ${s.type}"><div class="t-name">${_esc(s.name||s.program||"")}${note}</div>${metaHtml(s)}${coverageBadgeHtml(s._coverageNotes)}<div class="t-chips">${others||'<span style="font-size:11px;color:var(--gray-500)">solo</span>'}</div></div>`;
+      const others=slotChipsHtml(s, myChip);
+      row.innerHTML=`<div class="t-time">${_esc(s.time)}</div><div class="t-block ${slotBlockClass(s)}"><div class="t-name">${slotNameHtml(s)}${note}</div>${metaHtml(s)}${coverageBadgeHtml(s._coverageNotes)}<div class="t-chips">${others||'<span style="font-size:11px;color:var(--gray-500)">solo</span>'}</div></div>`;
       tl.appendChild(row);
     });
     wrap.appendChild(tl);
