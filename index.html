@@ -508,6 +508,9 @@ body{background:var(--lp-bg) !important}
 .nr-badge{display:inline-block;margin-left:8px;background:#e9edf0;color:#6b7680;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 7px;border-radius:4px;text-decoration:none;vertical-align:middle}
 /* One-date coverage label. Same note colors as the team-notes banner. */
 .cov-badge{flex:1 1 100%;margin-top:2px;background:#FFF7DB;border:1px solid #F0D97A;color:#6b4e00;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.1px;line-height:1.35;padding:6px 8px;border-radius:6px;text-transform:none}
+.cov-badge.needs-sub{background:#FFF1F0;border-color:#F5C2C0;color:#8C2F2F}
+/* Scheduled coach stays visible, but the shift still needs a sub. */
+.chip-needssub{background:#FFF1F0 !important;color:#8C2F2F !important;border-color:#F5C2C0 !important}
 </style>
 
 <!-- OneSignal Web Push -->
@@ -1952,6 +1955,15 @@ function chipCls(abbr){
   if(!c) return 'chip-pro';
   return c.type==='jr' ? 'chip-jr' : 'chip-pro';   // FT + PT pros share a colour; Jr pros differ
 }
+function coachChip(c, view, mineAbbr){
+  if((view._absent||[]).indexOf(c)>-1)
+    return `<span class="chip chip-noshow" title="Did not work this shift">${_esc(c)}</span>`;
+  if((view._needsSub||[]).indexOf(c)>-1)
+    return `<span class="chip chip-needssub" title="Needs sub (this week only)">${_esc(c)}</span>`;
+  if(mineAbbr && (c===mineAbbr || c.startsWith(mineAbbr+' (')))
+    return `<span class="chip chip-mine">${_esc(c)}</span>`;
+  return `<span class="chip ${chipCls(c)}">${_esc(c)}</span>`;
+}
 
 // ---- COURTS (default per type, override via s.courts) ----
 const DEFAULT_COURTS = {comp:8, tt:4, adult:2, munch:4, other:1};
@@ -2009,9 +2021,7 @@ function renderSchedule(day){
     const nr = notRunning(view.name||view.program||'');
     const chips = nr
       ? view.coaches.map(c=>`<span class="chip chip-noshow">${_esc(c)}</span>`).join('')
-      : view.coaches.map(c=> (view._absent||[]).indexOf(c)>-1
-          ? `<span class="chip chip-noshow" title="Did not work this shift">${_esc(c)}</span>`
-          : `<span class="chip ${chipCls(c)}">${_esc(c)}</span>`).join('');
+      : view.coaches.map(c=>coachChip(c, view)).join('');
     const nrBadge = nr ? `<span class="nr-badge">${_esc(nr.note)}</span>` : '';
     const nameTxt = nr ? `<span class="nr-name">${_esc(view.name||view.program||"")}</span>` : _esc(view.name||view.program||"");
     row.innerHTML=`<div class="t-time">${_esc(view.time)}</div><div class="t-block ${view.type}${nr?' t-notrunning':''}"><div class="t-name">${nameTxt}${nrBadge}</div>${metaHtml(view)}${coverageBadgeHtml(view._coverageNotes)}<div class="t-chips">${chips}</div></div>`;
@@ -2164,9 +2174,11 @@ function inThisWeek(dateStr){
   return d>=r.start && d<=r.end;
 }
 function newsForCategory(cat){
+  // A note dated in a later week stays off the board until that week is on screen.
+  const through = _iso(dateForDay(6));
   if(cat==='alert')   return NEWS_ITEMS.filter(n=>n.type==='alert' && inThisWeek(n.date));
   if(cat==='calendar')return NEWS_ITEMS.filter(n=>n.type==='calendar');
-  /* all */           return [...NEWS_ITEMS];
+  /* all */           return NEWS_ITEMS.filter(n=>n.date<=through);
 }
 function newsCounts(){
   return {
@@ -2292,11 +2304,20 @@ function absentFor(dateISO, clinic){
 // on-screen date matches `date`, so the recurring weekly template (FALL_BASE
 // and every other week) stays unchanged. Do not edit FALL_BASE for a one-day swap.
 // Future time off: add one object to this list.
+// Named cover (coach is replaced for that date only):
 // { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'Comp Clinic',
 //   original:'Andrew W', cover:'Kris W', reason:'vacation' }
+// No cover named — leave `cover` off and set needsSub:true. The coach stays
+// on the row and the slot is flagged "Needs sub (Name on reason, this week only)".
+// { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'Comp Clinic',
+//   original:'Stevie D', needsSub:true, reason:'vacation' }
 const COVERAGE_OVERRIDES = [
   { date:'2026-12-11', time:'4-5:30pm', clinic:'Comp Clinic',
     original:'Andrew W', cover:'Kris W', reason:'vacation' },
+  { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
+    original:'Stevie D', needsSub:true, reason:'vacation' },
+  { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
+    original:'Stevie D', needsSub:true, reason:'vacation' },
 ];
 function _normSlotTime(t){
   return String(t||'').replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,'').toLowerCase();
@@ -2310,31 +2331,49 @@ function coverageOverridesFor(dateISO, slot){
   return COVERAGE_OVERRIDES.filter(o =>
     o.date===dateISO && o.clinic===name && (!o.time || _normSlotTime(o.time)===time));
 }
+function _needsSubText(o){
+  if(o.note) return o.note;
+  const who = o.original || 'this coach';
+  const why = o.reason ? `${who} on ${o.reason}` : who;
+  return `Needs sub (${why}, this week only)`;
+}
 function applyCoverageOverrides(slot, dateISO){
   const hits = coverageOverridesFor(dateISO, slot);
-  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [] };
+  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [], needsSub: [] };
   const coaches = slot.coaches.slice();
   const notes = [];
+  const needsSub = [];
   hits.forEach(o=>{
+    // No named cover must not drop the coach or print a blank " . for Name".
+    if(o.needsSub || !String(o.cover||'').trim()){
+      if(o.original && coaches.indexOf(o.original)===-1) return;
+      notes.push(_needsSubText(o));
+      if(o.original && needsSub.indexOf(o.original)===-1) needsSub.push(o.original);
+      return;
+    }
     const idx = coaches.indexOf(o.original);
     if(idx>-1) coaches.splice(idx, 1);
-    if(o.cover && coaches.indexOf(o.cover)===-1) coaches.push(o.cover);
+    if(coaches.indexOf(o.cover)===-1) coaches.push(o.cover);
     const why = o.reason ? ` (${o.reason})` : '';
     notes.push(`Coverage change (this week only): ${o.cover}. for ${o.original}.${why}`);
   });
-  return { coaches, notes };
+  return { coaches, notes, needsSub };
 }
 function displaySlot(slot, dateISO){
   const applied = applyCoverageOverrides(slot, dateISO);
   return Object.assign({}, slot, {
     coaches: applied.coaches,
     _absent: absentFor(dateISO, slot.name||slot.program||''),
-    _coverageNotes: applied.notes
+    _coverageNotes: applied.notes,
+    _needsSub: applied.needsSub
   });
 }
 function coverageBadgeHtml(notes){
   if(!notes || !notes.length) return '';
-  return notes.map(n=>`<div class="cov-badge">${_esc(n)}</div>`).join('');
+  return notes.map(n=>{
+    const cls = String(n).indexOf('Needs sub')===0 ? 'cov-badge needs-sub' : 'cov-badge';
+    return `<div class="${cls}">${_esc(n)}</div>`;
+  }).join('');
 }
 function workedCount(s){
   if(notRunning(s.name||s.program||'')) return 0;
@@ -2345,6 +2384,7 @@ function workedCount(s){
 // ---- TEAM NOTES ---- (edit this list to update the banner)
 // note: { who:'Name', what:'on vacation' | 'away' | ..., start:'YYYY-MM-DD', end:'YYYY-MM-DD' }
 // Notes auto-hide after `end` passes.
+// weekOf:'YYYY-MM-DD' (the Monday) shows the note only while that week is on screen.
 const TEAM_NOTES = [
   {who:'Center closed', what:'Labor Day — LEGACY is closed Monday September 7. No clinics that day.', start:'2026-09-07', end:'2026-09-07'},
   {who:'Andrew W',      what:'out until Monday September 7', start:'2026-08-30', end:'2026-09-07'},
@@ -2354,6 +2394,7 @@ const TEAM_NOTES = [
   {who:'COLLEGE SHOWCASE \u2014 Sat Nov 7, 1:30-3:30pm', what:'The showcase runs INDOORS. TT Comp runs at the same time and moves OUTSIDE. Showcase coaches: Ahmed A, Anna M, Scotty S, Joe H, Nick F and Coach T. TT Comp: Kris W, Kein W, Stevie D, Sean T, Shevi A and Lorie.', start:'2026-11-02', end:'2026-11-07'},
   {who:'Andrew W', what:'out sick today, Monday November 16. Shevi A covers his TT Comp 4-6pm.', start:'2026-11-16', end:'2026-11-16'},
   {who:'Andrew W', what:'on vacation Friday, December 11 (this week only). Kris W covers the 4-5:30pm Comp Clinic.', start:'2026-12-11', end:'2026-12-11'},
+  {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
@@ -2378,8 +2419,11 @@ function renderTeamNotes(){
   const list=document.getElementById('tn-list');
   if(!wrap||!list) return;
   const today=new Date(); today.setHours(0,0,0,0);
-  const active=TEAM_NOTES.filter(n=>new Date(n.end+'T23:59:59')>=today)
-    .sort((a,b)=>a.start.localeCompare(b.start));
+  const viewing=_iso(WEEK_START);
+  const active=TEAM_NOTES.filter(n=>{
+    if(n.weekOf) return n.weekOf===viewing;
+    return new Date(n.end+'T23:59:59')>=today;
+  }).sort((a,b)=>a.start.localeCompare(b.start));
   if(!active.length){ wrap.style.display='none'; return; }
   wrap.style.display='block';
   list.innerHTML=active.map(n=>`<li><span class="tn-who">${n.who}</span> <span class="tn-date">${fmtNoteRange(n.start,n.end)}</span> ${n.what}</li>`).join('');
@@ -2460,6 +2504,7 @@ function changeWeek(delta){
   const dayToShow = weekOffset===0 ? todayDayName() : 'Monday';
   renderSchedule(dayToShow);
   if(!_meta.summer && typeof renderTeamNotes==='function') renderTeamNotes();
+  if(typeof renderNews==='function') renderNews();
   if(typeof buildAvailability==='function') buildAvailability();
 }
 function initWeekNav(){
@@ -3035,12 +3080,7 @@ function showMine(){
       const noteMatch=myChip&&myChip.match(/\((.+)\)/);
       const note=noteMatch?` <span style="font-size:11px;color:var(--red);font-weight:500">· ${noteMatch[1]}</span>`:'';
       // include the viewing coach so the chips match the coach count; highlight them in green
-      const _abs=s._absent||[];
-      const others=s.coaches.map(c=> _abs.indexOf(c)>-1
-        ? `<span class="chip chip-noshow" title="Did not work this shift">${_esc(c)}</span>`
-        : (c===myChip
-          ? `<span class="chip chip-mine">${_esc(c)}</span>`
-          : `<span class="chip ${chipCls(c)}">${_esc(c)}</span>`)).join('');
+      const others=s.coaches.map(c=>coachChip(c, s, myChip)).join('');
       row.innerHTML=`<div class="t-time">${_esc(s.time)}</div><div class="t-block ${s.type}"><div class="t-name">${_esc(s.name||s.program||"")}${note}</div>${metaHtml(s)}${coverageBadgeHtml(s._coverageNotes)}<div class="t-chips">${others||'<span style="font-size:11px;color:var(--gray-500)">solo</span>'}</div></div>`;
       tl.appendChild(row);
     });
