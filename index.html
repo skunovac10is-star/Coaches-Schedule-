@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-11-v1">
+<meta name="app-version" content="2026-12-11-v2">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1960,8 +1960,11 @@ function chipCls(abbr){
 function coachChip(c, view, mineAbbr){
   if((view._absent||[]).indexOf(c)>-1)
     return `<span class="chip chip-noshow" title="Did not work this shift">${_esc(c)}</span>`;
-  if((view._needsSub||[]).indexOf(c)>-1)
-    return `<span class="chip chip-needssub" title="Off, needs a sub (this week only)"><span class="ns-name">${_esc(c)}</span><span class="ns-off"> OFF</span></span>`;
+  if((view._needsSub||[]).indexOf(c)>-1){
+    const covered = (view._coveredOff||[]).indexOf(c)>-1;
+    const title = covered ? 'Off (covered this week only)' : 'Off, needs a sub (this week only)';
+    return `<span class="chip chip-needssub" title="${title}"><span class="ns-name">${_esc(c)}</span><span class="ns-off"> OFF</span></span>`;
+  }
   if(mineAbbr && (c===mineAbbr || c.startsWith(mineAbbr+' (')))
     return `<span class="chip chip-mine">${_esc(c)}</span>`;
   return `<span class="chip ${chipCls(c)}">${_esc(c)}</span>`;
@@ -2311,19 +2314,25 @@ function absentFor(dateISO, clinic){
 // Named cover (coach is replaced for that date only):
 // { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'Comp Clinic',
 //   original:'Andrew W', cover:'Kris W', reason:'vacation' }
+// Named cover who stays listed as OFF (excluded from the working count).
+// alsoOff marks more scheduled coaches the same way. One coverage-change
+// note, not a needs-sub flag. The cover is added only if someone listed is
+// actually on that clinic.
+// { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'TT Orange 2 Green',
+//   original:'Andrew W', alsoOff:['Nick F'], cover:'Kris W', keepOff:true }
 // No cover named — leave `cover` off and set needsSub:true. The coach stays
 // on the row, marked OFF, and the slot is flagged
 // "Name OFF (reason), needs sub (this week only)".
 // { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'Comp Clinic',
 //   original:'Stevie D', needsSub:true, reason:'vacation' }
 const COVERAGE_OVERRIDES = [
-  // Fri Dec 11 only: Andrew W is on vacation all day. Kris W still covers the
-  // 4-5:30pm Comp Clinic. Every other Friday slot he is on stays named and is
-  // flagged off / needs a sub. Do not edit FALL_BASE.
-  { date:'2026-12-11', time:'4-5:30pm', clinic:'Comp Clinic',
-    original:'Andrew W', cover:'Kris W', reason:'vacation' },
+  // Fri Dec 11 only. Andrew W is on vacation all day. Nick F is off the
+  // 4-5:30pm TT Orange 2 Green only. Kris W covers that clinic for both of
+  // them and is not added to Comp Clinic (Andrew is not on its template).
+  // Andrew's other Friday slots stay OFF and need a sub. Do not edit FALL_BASE.
   { date:'2026-12-11', time:'4-5:30pm', clinic:'TT Orange 2 Green',
-    original:'Andrew W', needsSub:true, reason:'vacation' },
+    original:'Andrew W', alsoOff:['Nick F'], cover:'Kris W', keepOff:true,
+    note:'Coverage change (this week only): Kris W. for Andrew W. and Nick F.' },
   { date:'2026-12-11', time:'6:30-8:30pm', clinic:'TT Comp',
     original:'Andrew W', needsSub:true, reason:'vacation' },
   { date:'2026-12-11', time:'8:30-10pm', clinic:'College Pathway Clinic',
@@ -2351,13 +2360,42 @@ function _needsSubText(o){
   const why = o.reason ? ` (${o.reason})` : '';
   return `${who} OFF${why}, needs sub (this week only)`;
 }
+function _offNames(o){
+  const names = [];
+  if(o.original) names.push(o.original);
+  (o.alsoOff||[]).forEach(n=>{ if(n && names.indexOf(n)===-1) names.push(n); });
+  return names;
+}
+function _coverChangeText(o){
+  if(o.note) return o.note;
+  const names = _offNames(o);
+  let who = (o.original || '') + '.';
+  if(names.length===2) who = names[0]+'. and '+names[1]+'.';
+  else if(names.length>2) who = names.slice(0,-1).join(', ')+', and '+names[names.length-1]+'.';
+  const why = o.reason ? ` (${o.reason})` : '';
+  return `Coverage change (this week only): ${o.cover}. for ${who}${why}`;
+}
 function applyCoverageOverrides(slot, dateISO){
   const hits = coverageOverridesFor(dateISO, slot);
-  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [], needsSub: [] };
+  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [], needsSub: [], coveredOff: [] };
   const coaches = slot.coaches.slice();
   const notes = [];
   const needsSub = [];
+  const coveredOff = [];
   hits.forEach(o=>{
+    // Cover stays on the row with the people they are covering, who remain
+    // named and marked OFF. Do not add the cover if none of them are scheduled.
+    if(o.keepOff && String(o.cover||'').trim()){
+      const present = _offNames(o).filter(name=>coaches.indexOf(name)>-1);
+      if(!present.length) return;
+      present.forEach(name=>{
+        if(needsSub.indexOf(name)===-1) needsSub.push(name);
+        if(coveredOff.indexOf(name)===-1) coveredOff.push(name);
+      });
+      if(coaches.indexOf(o.cover)===-1) coaches.push(o.cover);
+      notes.push(_coverChangeText(o));
+      return;
+    }
     // No named cover must not drop the coach or print a blank " . for Name".
     if(o.needsSub || !String(o.cover||'').trim()){
       if(o.original && coaches.indexOf(o.original)===-1) return;
@@ -2369,9 +2407,9 @@ function applyCoverageOverrides(slot, dateISO){
     if(idx>-1) coaches.splice(idx, 1);
     if(coaches.indexOf(o.cover)===-1) coaches.push(o.cover);
     const why = o.reason ? ` (${o.reason})` : '';
-    notes.push(`Coverage change (this week only): ${o.cover}. for ${o.original}.${why}`);
+    notes.push(o.note || `Coverage change (this week only): ${o.cover}. for ${o.original}.${why}`);
   });
-  return { coaches, notes, needsSub };
+  return { coaches, notes, needsSub, coveredOff };
 }
 function displaySlot(slot, dateISO){
   const applied = applyCoverageOverrides(slot, dateISO);
@@ -2379,7 +2417,8 @@ function displaySlot(slot, dateISO){
     coaches: applied.coaches,
     _absent: absentFor(dateISO, slot.name||slot.program||''),
     _coverageNotes: applied.notes,
-    _needsSub: applied.needsSub
+    _needsSub: applied.needsSub,
+    _coveredOff: applied.coveredOff || []
   });
 }
 function coverageBadgeHtml(notes){
@@ -2408,7 +2447,7 @@ const TEAM_NOTES = [
   {who:'GALA CLOSURE \u2014 Thu Oct 22 to Sun Oct 25', what:'Everything is off those four days EXCEPT the outdoor clinics listed below. That includes TT1 and Comp Clinic Thursday, Munchkins and TT Comp Friday, TT Comp Saturday, plus Team United and all adult clinics Thursday through Sunday. The board already shows only what is running. Normal programming resumes Monday Oct 26. Families use the standard make-up form and select Gala Closure.', start:'2026-10-16', end:'2026-10-25'},
   {who:'COLLEGE SHOWCASE \u2014 Sat Nov 7, 1:30-3:30pm', what:'The showcase runs INDOORS. TT Comp runs at the same time and moves OUTSIDE. Showcase coaches: Ahmed A, Anna M, Scotty S, Joe H, Nick F and Coach T. TT Comp: Kris W, Kein W, Stevie D, Sean T, Shevi A and Lorie.', start:'2026-11-02', end:'2026-11-07'},
   {who:'Andrew W', what:'out sick today, Monday November 16. Shevi A covers his TT Comp 4-6pm.', start:'2026-11-16', end:'2026-11-16'},
-  {who:'Andrew W', what:'on vacation all day Friday, December 11 (this week only). Kris W covers the 4-5:30pm Comp Clinic. His other Friday clinics show him OFF and need a sub.', start:'2026-12-11', end:'2026-12-11'},
+  {who:'Andrew W', what:'on vacation all day Friday, December 11 (this week only). Kris W covers the 4-5:30pm TT Orange 2 Green for Andrew W and Nick F (both OFF). Andrew\u2019s other Friday clinics show him OFF and need a sub. Nick F\u2019s other Friday clinics are unchanged.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
 ];
