@@ -506,6 +506,8 @@ body{background:var(--lp-bg) !important}
 .t-block.t-notrunning .t-name{color:#8b96a0}
 .nr-name{text-decoration:line-through;text-decoration-thickness:1.5px}
 .nr-badge{display:inline-block;margin-left:8px;background:#e9edf0;color:#6b7680;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 7px;border-radius:4px;text-decoration:none;vertical-align:middle}
+/* One-date coverage label. Same note colors as the team-notes banner. */
+.cov-badge{flex:1 1 100%;margin-top:2px;background:#FFF7DB;border:1px solid #F0D97A;color:#6b4e00;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.1px;line-height:1.35;padding:6px 8px;border-radius:6px;text-transform:none}
 </style>
 
 <!-- OneSignal Web Push -->
@@ -1902,10 +1904,13 @@ function printWeek(){
   DAYS_ORDER.forEach((d,i)=>{
     const dt=dateForDay(i);
     html+=`<h2 style="font-family:Inter,sans-serif;margin:18px 0 8px;font-size:16px;border-bottom:2px solid #000;padding-bottom:4px">${d} — ${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}</h2>`;
+    const dateISO=_iso(dt);
     (ACTIVE_SCHEDULE[d]||[]).forEach(s=>{
-      const chips=s.coaches.join(', ');
+      const view=displaySlot(s, dateISO);
+      const chips=view.coaches.join(', ');
+      const note=view._coverageNotes.length ? `<br><span style="margin-left:1rem;color:#6b4e00">${view._coverageNotes.map(_esc).join(' · ')}</span>` : '';
       const ct=(s.courts!=null)?s.courts:(DEFAULT_COURTS[s.type]||1);
-      html+=`<div style="margin:4px 0;font-size:12px;line-height:1.4"><b>${s.time}</b> &nbsp; ${s.name||s.program||""} <span style="color:#666">(${ct} courts, ${s.coaches.length} coaches)</span><br><span style="margin-left:1rem">${chips}</span></div>`;
+      html+=`<div style="margin:4px 0;font-size:12px;line-height:1.4"><b>${s.time}</b> &nbsp; ${s.name||s.program||""} <span style="color:#666">(${ct} courts, ${view.coaches.length} coaches)</span><br><span style="margin-left:1rem">${chips}</span>${note}</div>`;
     });
   });
   // Header
@@ -1922,7 +1927,14 @@ function showResetHelp(){
 
 function getScheduledAbbrs(dayName){
   const d = ACTIVE_SCHEDULE[dayName]; if(!d) return new Set();
-  const s = new Set(); d.forEach(sess=>sess.coaches.forEach(c=>s.add(c))); return s;
+  const idx = DAYS_ORDER.indexOf(dayName);
+  const dateISO = idx>-1 ? _iso(dateForDay(idx)) : '';
+  const s = new Set();
+  d.forEach(sess=>{
+    const coaches = dateISO ? displaySlot(sess, dateISO).coaches : sess.coaches;
+    coaches.forEach(c=>s.add(c));
+  });
+  return s;
 }
 
 function getAvailable(dayName){
@@ -1986,22 +1998,23 @@ function renderSchedule(day){
     else renderSummerDay(tl, slots);
     return;
   }
-  // Default school-year timeline layout
-  // Stamp each slot with who did not work that specific date (see NO_SHOWS).
+  // Default school-year timeline layout.
+  // Date-only attendance (NO_SHOWS) and coverage swaps (COVERAGE_OVERRIDES)
+  // are applied on a display copy so the recurring template is never edited.
   const _dayISO = _iso(dateForDay(Math.max(0, DAYS_ORDER.indexOf(day))));
-  slots.forEach(s=>{ s._absent = absentFor(_dayISO, s.name||s.program||''); });
   slots.forEach(s=>{
+    const view = displaySlot(s, _dayISO);
     const row=document.createElement('div');
     row.className='t-row';
-    const nr = notRunning(s.name||s.program||'');
+    const nr = notRunning(view.name||view.program||'');
     const chips = nr
-      ? s.coaches.map(c=>`<span class="chip chip-noshow">${c}</span>`).join('')
-      : s.coaches.map(c=> (s._absent||[]).indexOf(c)>-1
-          ? `<span class="chip chip-noshow" title="Did not work this shift">${c}</span>`
-          : `<span class="chip ${chipCls(c)}">${c}</span>`).join('');
-    const nrBadge = nr ? `<span class="nr-badge">${nr.note}</span>` : '';
-    const nameTxt = nr ? `<span class="nr-name">${s.name||s.program||""}</span>` : (s.name||s.program||"");
-    row.innerHTML=`<div class="t-time">${s.time}</div><div class="t-block ${s.type}${nr?' t-notrunning':''}"><div class="t-name">${nameTxt}${nrBadge}</div>${metaHtml(s)}<div class="t-chips">${chips}</div></div>`;
+      ? view.coaches.map(c=>`<span class="chip chip-noshow">${_esc(c)}</span>`).join('')
+      : view.coaches.map(c=> (view._absent||[]).indexOf(c)>-1
+          ? `<span class="chip chip-noshow" title="Did not work this shift">${_esc(c)}</span>`
+          : `<span class="chip ${chipCls(c)}">${_esc(c)}</span>`).join('');
+    const nrBadge = nr ? `<span class="nr-badge">${_esc(nr.note)}</span>` : '';
+    const nameTxt = nr ? `<span class="nr-name">${_esc(view.name||view.program||"")}</span>` : _esc(view.name||view.program||"");
+    row.innerHTML=`<div class="t-time">${_esc(view.time)}</div><div class="t-block ${view.type}${nr?' t-notrunning':''}"><div class="t-name">${nameTxt}${nrBadge}</div>${metaHtml(view)}${coverageBadgeHtml(view._coverageNotes)}<div class="t-chips">${chips}</div></div>`;
     tl.appendChild(row);
   });
 }
@@ -2273,6 +2286,56 @@ function _iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2
 function absentFor(dateISO, clinic){
   return NO_SHOWS.filter(n=>n.date===dateISO && n.clinic===clinic).map(n=>n.coach);
 }
+
+// ---- DATE-KEYED COVERAGE OVERRIDES ----
+// One line per time-off. The schedule render applies a line only when the
+// on-screen date matches `date`, so the recurring weekly template (FALL_BASE
+// and every other week) stays unchanged. Do not edit FALL_BASE for a one-day swap.
+// Future time off: add one object to this list.
+// { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'Comp Clinic',
+//   original:'Andrew W', cover:'Kris W', reason:'vacation' }
+const COVERAGE_OVERRIDES = [
+  { date:'2026-12-11', time:'4-5:30pm', clinic:'Comp Clinic',
+    original:'Andrew W', cover:'Kris W', reason:'vacation' },
+];
+function _normSlotTime(t){
+  return String(t||'').replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,'').toLowerCase();
+}
+function _esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function coverageOverridesFor(dateISO, slot){
+  const name = slot.name || slot.program || '';
+  const time = _normSlotTime(slot.time);
+  return COVERAGE_OVERRIDES.filter(o =>
+    o.date===dateISO && o.clinic===name && (!o.time || _normSlotTime(o.time)===time));
+}
+function applyCoverageOverrides(slot, dateISO){
+  const hits = coverageOverridesFor(dateISO, slot);
+  if(!hits.length) return { coaches: slot.coaches.slice(), notes: [] };
+  const coaches = slot.coaches.slice();
+  const notes = [];
+  hits.forEach(o=>{
+    const idx = coaches.indexOf(o.original);
+    if(idx>-1) coaches.splice(idx, 1);
+    if(o.cover && coaches.indexOf(o.cover)===-1) coaches.push(o.cover);
+    const why = o.reason ? ` (${o.reason})` : '';
+    notes.push(`Coverage change (this week only): ${o.cover}. for ${o.original}.${why}`);
+  });
+  return { coaches, notes };
+}
+function displaySlot(slot, dateISO){
+  const applied = applyCoverageOverrides(slot, dateISO);
+  return Object.assign({}, slot, {
+    coaches: applied.coaches,
+    _absent: absentFor(dateISO, slot.name||slot.program||''),
+    _coverageNotes: applied.notes
+  });
+}
+function coverageBadgeHtml(notes){
+  if(!notes || !notes.length) return '';
+  return notes.map(n=>`<div class="cov-badge">${_esc(n)}</div>`).join('');
+}
 function workedCount(s){
   if(notRunning(s.name||s.program||'')) return 0;
   const absent = s._absent || [];
@@ -2290,6 +2353,7 @@ const TEAM_NOTES = [
   {who:'GALA CLOSURE \u2014 Thu Oct 22 to Sun Oct 25', what:'Everything is off those four days EXCEPT the outdoor clinics listed below. That includes TT1 and Comp Clinic Thursday, Munchkins and TT Comp Friday, TT Comp Saturday, plus Team United and all adult clinics Thursday through Sunday. The board already shows only what is running. Normal programming resumes Monday Oct 26. Families use the standard make-up form and select Gala Closure.', start:'2026-10-16', end:'2026-10-25'},
   {who:'COLLEGE SHOWCASE \u2014 Sat Nov 7, 1:30-3:30pm', what:'The showcase runs INDOORS. TT Comp runs at the same time and moves OUTSIDE. Showcase coaches: Ahmed A, Anna M, Scotty S, Joe H, Nick F and Coach T. TT Comp: Kris W, Kein W, Stevie D, Sean T, Shevi A and Lorie.', start:'2026-11-02', end:'2026-11-07'},
   {who:'Andrew W', what:'out sick today, Monday November 16. Shevi A covers his TT Comp 4-6pm.', start:'2026-11-16', end:'2026-11-16'},
+  {who:'Andrew W', what:'on vacation Friday, December 11 (this week only). Kris W covers the 4-5:30pm Comp Clinic.', start:'2026-12-11', end:'2026-12-11'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
@@ -2953,10 +3017,11 @@ function showMine(){
   list.innerHTML=ackBarHtml(coach);
   let totalSessions=0;
   DAYS_ORDER.forEach(day=>{
-    const sessions=(ACTIVE_SCHEDULE[day]||[]).filter(s=>s.coaches.some(c=>c===coach.abbr || c.startsWith(coach.abbr+' (')));
-    if(!sessions.length) return;
     const _dISO=_iso(dateForDay(DAYS_ORDER.indexOf(day)));
-    sessions.forEach(s=>{ s._absent = absentFor(_dISO, s.name||s.program||''); });
+    const sessions=(ACTIVE_SCHEDULE[day]||[])
+      .map(s=>displaySlot(s, _dISO))
+      .filter(s=>s.coaches.some(c=>c===coach.abbr || c.startsWith(coach.abbr+' (')));
+    if(!sessions.length) return;
     totalSessions+=sessions.length;
     const wrap=document.createElement('div');
     wrap.className='day-avail';
@@ -2972,11 +3037,11 @@ function showMine(){
       // include the viewing coach so the chips match the coach count; highlight them in green
       const _abs=s._absent||[];
       const others=s.coaches.map(c=> _abs.indexOf(c)>-1
-        ? `<span class="chip chip-noshow" title="Did not work this shift">${c}</span>`
+        ? `<span class="chip chip-noshow" title="Did not work this shift">${_esc(c)}</span>`
         : (c===myChip
-          ? `<span class="chip chip-mine">${c}</span>`
-          : `<span class="chip ${chipCls(c)}">${c}</span>`)).join('');
-      row.innerHTML=`<div class="t-time">${s.time}</div><div class="t-block ${s.type}"><div class="t-name">${s.name||s.program||""}${note}</div>${metaHtml(s)}<div class="t-chips">${others||'<span style="font-size:11px;color:var(--gray-500)">solo</span>'}</div></div>`;
+          ? `<span class="chip chip-mine">${_esc(c)}</span>`
+          : `<span class="chip ${chipCls(c)}">${_esc(c)}</span>`)).join('');
+      row.innerHTML=`<div class="t-time">${_esc(s.time)}</div><div class="t-block ${s.type}"><div class="t-name">${_esc(s.name||s.program||"")}${note}</div>${metaHtml(s)}${coverageBadgeHtml(s._coverageNotes)}<div class="t-chips">${others||'<span style="font-size:11px;color:var(--gray-500)">solo</span>'}</div></div>`;
       tl.appendChild(row);
     });
     wrap.appendChild(tl);
