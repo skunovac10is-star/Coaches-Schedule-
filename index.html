@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-14-v1">
+<meta name="app-version" content="2026-12-15-v1">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2349,6 +2349,10 @@ const COVERAGE_OVERRIDES = [
   // is flagged as needing a sub. His privates are canceled. Do not edit FALL_BASE.
   { date:'2026-12-14', time:'4-6pm', clinic:'TT Comp',
     original:'Andrew W', needsSub:true, reason:'sick' },
+  // Tue Dec 15 only: Andrew W is out sick all day. He is on one Tuesday slot,
+  // the 5-7pm TT1. No cover named, so it shows him OFF and needs a sub.
+  { date:'2026-12-15', time:'5-7pm', clinic:'TT1',
+    original:'Andrew W', needsSub:true, reason:'sick' },
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
     original:'Stevie D', needsSub:true, reason:'vacation' },
   { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
@@ -2507,6 +2511,7 @@ const TEAM_NOTES = [
   {who:'Andrew W', what:'out sick today, Monday November 16. Shevi A covers his TT Comp 4-6pm.', start:'2026-11-16', end:'2026-11-16'},
   {who:'Andrew W', what:'on vacation all day Friday, December 11 (this week only). Kris W covers the 4-5:30pm TT Orange 2 Green for Andrew W and Nick F (both OFF). The 6:30-8:30pm TT Comp is canceled for the holiday party, so Andrew is not flagged there and no sub is needed. The 8:30-10pm College Pathway still shows him OFF and needs a sub.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Andrew W', what:'out sick all day Monday, December 14 (this week only). No cover named for the 4-6pm TT Comp, so it shows him OFF and needs a sub. His privates are canceled.', start:'2026-12-14', end:'2026-12-14'},
+  {who:'Andrew W', what:'out sick all day Tuesday, December 15 (this week only). No cover named for the 5-7pm TT1, so it shows him OFF and needs a sub. His privates are canceled.', start:'2026-12-15', end:'2026-12-15'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
