@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-15-v2">
+<meta name="app-version" content="2026-12-15-v3">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -934,7 +934,7 @@ const ALL_COACHES = [
   {id:'tauheed',name:'Tauheed B',abbr:'Coach T',phone:'',email:'',type:'pt',level:'Any clinic',coverage:'All clinics except TT1'},
   {id:'matthew',name:'Matthew Victor Cizmarik',abbr:'Matthew C',phone:'',email:'',type:'pt',level:'Part-time'},
   {id:'sanjin',name:'Sanjin Kunovac',abbr:'Sanjin K',phone:'',email:'',type:'pro',level:'VP of Tennis'},
-  {id:'julian',name:'Julian Casoban',abbr:'Julian C',phone:'',email:'',type:'jr',level:'Adult clinics'},
+  {id:'julian',name:'Julian Casabon',abbr:'Julian C',phone:'',email:'',type:'jr',level:'Adult clinics'},
 ];
 
 // ===== SUMMER CAMP SCHEDULE — Week 1 (Jun 9–13) =====
@@ -1371,7 +1371,9 @@ const FALL_BASE = {
   ],
   Tuesday:[
     {time:'9:30-11am',name:'Adult 2.5-3.0',type:'adult',courts:1,coaches:['Laurence P']},
-    {time:'5-7pm',name:'TT1',type:'tt',courts:8,coaches:['Kris W','Andrew W','Joe H','Stevie D','Monet W','Lorie','Shevi A','Sanjin K','Nick F']},
+    // Nick F is off this TT1 for good starting Dec 15, 2026. His other Tuesday
+    // sessions (TT Orange 2 Green, Adult 3.5+) stay. Do not re-add him here.
+    {time:'5-7pm',name:'TT1',type:'tt',courts:8,coaches:['Kris W','Andrew W','Joe H','Stevie D','Monet W','Lorie','Shevi A','Sanjin K']},
     {time:'7-8:30pm',name:'Comp Clinic',type:'comp',courts:6,coaches:['Kein W','Stevie D','Kris W','Joe H','Lorie','Sean T','Anna M']},
     {time:'7-8:30pm',name:'TT Orange 2 Green',type:'tt',courts:2,coaches:['Shevi A','Nick F']},
     {time:'8:30-10pm',name:'Adult 3.5+',type:'adult',courts:1,coaches:['Joe H','Kris W','Nick F']},
@@ -2530,6 +2532,7 @@ const TEAM_NOTES = [
   {who:'Andrew W', what:'out sick all day Tuesday, December 15 (this week only). Anna M covers his 5-7pm TT1. He still shows OFF (sick). His privates are canceled.', start:'2026-12-15', end:'2026-12-15'},
   {who:'Anna M', what:'covering Andrew W\'s TT1 5-7pm on Tuesday, December 15 (this week only). Andrew stays on the row as OFF (sick).', start:'2026-12-15', end:'2026-12-15'},
   {who:'Julian C', what:'back tonight, Tuesday, December 15 (this week only) — on TT1 5-7pm and Comp Clinic 7-8:30pm.', start:'2026-12-15', end:'2026-12-15'},
+  {who:'Nick F', what:'is off Tuesday TT1 for good starting Dec 15, 2026.', start:'2026-12-15', end:'2027-12-31'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
