@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-15-v3">
+<meta name="app-version" content="2026-12-17-v1">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1387,7 +1387,10 @@ const FALL_BASE = {
   Thursday:[
     {time:'4-5pm',name:'Munchkins',type:'munch',courts:2,coaches:['Laurence P','Sean T','David S']},
     {time:'5-7pm',name:'TT1',type:'tt',courts:8,coaches:['Andrew W','Kris W','Monet W','Joe H','Lorie']},
-    {time:'7-8:30pm',name:'Comp Clinic',type:'comp',courts:6,coaches:['Laurence P','Kris W','Kein W','Sean T']},
+    // Lorie (Lorie Lemongo, not Anna M) is on Thursday Comp Clinic for good
+    // starting Dec 17, 2026, including tonight. Standing roster add — do not
+    // put her on with a dated override or she drops off later Thursdays.
+    {time:'7-8:30pm',name:'Comp Clinic',type:'comp',courts:6,coaches:['Laurence P','Kris W','Kein W','Sean T','Lorie']},
     {time:'7-8:30pm',name:'Green 2 Yellow',type:'tt',courts:2,coaches:['Andrew W','Joe H']},
     {time:'8:30-10pm',name:'Adult 3.5+',type:'adult',coaches:['Laurence P','Sean T']},
   ],
@@ -2362,6 +2365,18 @@ const COVERAGE_OVERRIDES = [
     original:'Andrew W', cover:'Anna M', keepOff:true, reason:'sick' },
   { date:'2026-12-15', time:'5-7pm', clinic:'TT1', add:'Julian C' },
   { date:'2026-12-15', time:'7-8:30pm', clinic:'Comp Clinic', add:'Julian C' },
+  // Thu Dec 17 only: Laurence P is out all day. He is on three Thursday slots:
+  // Munchkins 4-5pm, Comp Clinic 7-8:30pm, and Adult 3.5+ 8:30-10pm. He is not
+  // on TT1 5-7pm or Green 2 Yellow 7-8:30pm. No cover is named, so each slot
+  // keeps him on the row as OFF and needs a sub. Lorie's standing add to
+  // Comp Clinic is not a one-day cover and these lines do not remove her.
+  // His weekly template stays unchanged. Do not edit FALL_BASE for this.
+  { date:'2026-12-17', time:'4-5pm', clinic:'Munchkins',
+    original:'Laurence P', needsSub:true },
+  { date:'2026-12-17', time:'7-8:30pm', clinic:'Comp Clinic',
+    original:'Laurence P', needsSub:true },
+  { date:'2026-12-17', time:'8:30-10pm', clinic:'Adult 3.5+',
+    original:'Laurence P', needsSub:true },
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
     original:'Stevie D', needsSub:true, reason:'vacation' },
   { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
@@ -2533,6 +2548,8 @@ const TEAM_NOTES = [
   {who:'Anna M', what:'covering Andrew W\'s TT1 5-7pm on Tuesday, December 15 (this week only). Andrew stays on the row as OFF (sick).', start:'2026-12-15', end:'2026-12-15'},
   {who:'Julian C', what:'back tonight, Tuesday, December 15 (this week only) — on TT1 5-7pm and Comp Clinic 7-8:30pm.', start:'2026-12-15', end:'2026-12-15'},
   {who:'Nick F', what:'is off Tuesday TT1 for good starting Dec 15, 2026.', start:'2026-12-15', end:'2027-12-31'},
+  {who:'Lorie', what:'is on Thursday Comp Clinic 7-8:30pm for good starting Dec 17, 2026.', start:'2026-12-17', end:'2027-12-31'},
+  {who:'Laurence P', what:'out all day Thursday, December 17 (this week only). No cover named, so he shows OFF and needs a sub on Munchkins 4-5pm, Comp Clinic 7-8:30pm, and Adult 3.5+ 8:30-10pm. He is not on TT1 5-7pm or Green 2 Yellow 7-8:30pm. Lorie stays on Comp Clinic (standing add, not a one-day cover). His weekly schedule is unchanged.', start:'2026-12-17', end:'2026-12-17'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
