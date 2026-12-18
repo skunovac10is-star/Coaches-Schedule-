@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-18-v2">
+<meta name="app-version" content="2026-12-18-v3">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -935,6 +935,7 @@ const ALL_COACHES = [
   {id:'matthew',name:'Matthew Victor Cizmarik',abbr:'Matthew C',phone:'',email:'',type:'pt',level:'Part-time'},
   {id:'sanjin',name:'Sanjin Kunovac',abbr:'Sanjin K',phone:'',email:'',type:'pro',level:'VP of Tennis'},
   {id:'julian',name:'Julian Casabon',abbr:'Julian C',phone:'',email:'',type:'jr',level:'Adult clinics'},
+  {id:'bella',name:'Bella Nichilo',abbr:'Bella N',phone:'',email:'',type:'jr',level:'L3 — all but TT1'},
 ];
 
 // ===== SUMMER CAMP SCHEDULE — Week 1 (Jun 9–13) =====
@@ -2381,14 +2382,21 @@ const COVERAGE_OVERRIDES = [
   { date:'2026-12-17', time:'7-8:30pm', clinic:'Comp Clinic',
     original:'Laurence P', needsSub:true },
   // Fri Dec 18 only: Andrew W is out sick all day. He is on three Friday
-  // slots: the 4-5:30pm TT Orange 2 Green, the 6:30-8:30pm TT Comp, and the
-  // 8:30-10pm College Pathway Clinic. No cover named, so each stays named,
-  // shows him OFF, and is flagged as needing a sub. His privates are canceled.
+  // slots and nothing earlier: the 4-5:30pm TT Orange 2 Green, the
+  // 6:30-8:30pm TT Comp, and the 8:30-10pm College Pathway Clinic.
+  // Bella N works 4-8:30pm today only. She covers the two clinics inside
+  // that window (TT Orange 2 Green and TT Comp). Andrew stays on those rows
+  // as OFF (sick). keepOff names the cover, so needsSub is not set and the
+  // slot is not flagged as needing a sub. She is also added to Munchkins
+  // 5:30-6:30pm, which he is not on. College Pathway starts at 8:30pm, after
+  // her shift, so it still shows him OFF and needs a sub. She is not added
+  // to Comp Clinic 4-5:30pm (he is not on it). His privates are canceled.
   // Do not edit FALL_BASE.
   { date:'2026-12-18', time:'4-5:30pm', clinic:'TT Orange 2 Green',
-    original:'Andrew W', needsSub:true, reason:'sick' },
+    original:'Andrew W', cover:'Bella N', keepOff:true, reason:'sick' },
+  { date:'2026-12-18', time:'5:30-6:30pm', clinic:'Munchkins', add:'Bella N' },
   { date:'2026-12-18', time:'6:30-8:30pm', clinic:'TT Comp',
-    original:'Andrew W', needsSub:true, reason:'sick' },
+    original:'Andrew W', cover:'Bella N', keepOff:true, reason:'sick' },
   { date:'2026-12-18', time:'8:30-10pm', clinic:'College Pathway Clinic',
     original:'Andrew W', needsSub:true, reason:'sick' },
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
@@ -2564,7 +2572,8 @@ const TEAM_NOTES = [
   {who:'Nick F', what:'is off Tuesday TT1 for good starting Dec 15, 2026.', start:'2026-12-15', end:'2027-12-31'},
   {who:'Lorie', what:'is on Thursday Comp Clinic 7-8:30pm for good starting Dec 17, 2026.', start:'2026-12-17', end:'2027-12-31'},
   {who:'Laurence P', what:'off Thursday, December 17 (this week only) for Munchkins 4-5pm and Comp Clinic 7-8:30pm. No cover named, so those two show him OFF and need a sub. He is still working Adult 3.5+ 8:30-10pm. He is not on TT1 5-7pm or Green 2 Yellow 7-8:30pm. Lorie stays on Comp Clinic (standing add, not a one-day cover). His weekly schedule is unchanged.', start:'2026-12-17', end:'2026-12-17'},
-  {who:'Andrew W', what:'out sick all day Friday, December 18 (this week only). No cover named for the 4-5:30pm TT Orange 2 Green, the 6:30-8:30pm TT Comp, or the 8:30-10pm College Pathway Clinic, so each shows him OFF and needs a sub. His privates are canceled.', start:'2026-12-18', end:'2026-12-18'},
+  {who:'Andrew W', what:'out sick all day Friday, December 18 (this week only). Bella N covers his 4-5:30pm TT Orange 2 Green and his 6:30-8:30pm TT Comp. He still shows OFF (sick) on those, and they do not need a sub. The 8:30-10pm College Pathway Clinic is after her 4-8:30 shift, so it still shows him OFF and needs a sub. He is not on Friday Comp Clinic or Munchkins, and he has no Friday clinic before 4pm. His privates are canceled.', start:'2026-12-18', end:'2026-12-18'},
+  {who:'Bella N', what:'on Friday, December 18 only, 4:00-8:30pm. Covers Andrew W on TT Orange 2 Green 4-5:30pm and TT Comp 6:30-8:30pm, and is added to Munchkins 5:30-6:30pm. Not on Comp Clinic 4-5:30pm or College Pathway 8:30-10pm. This week only.', start:'2026-12-18', end:'2026-12-18'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
