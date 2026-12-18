@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-18-v1">
+<meta name="app-version" content="2026-12-18-v2">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1399,7 +1399,10 @@ const FALL_BASE = {
     {time:'4-5:30pm',name:'TT Orange 2 Green',type:'tt',courts:2,coaches:['Nick F','Andrew W']},
     {time:'5:30-6:30pm',name:'Munchkins',type:'munch',courts:2,coaches:['Laurence P','Sean T','Ahmed A','Shevi A','Jr Pro']},
     {time:'6:30-8:30pm',name:'TT Comp',type:'comp',coaches:['Stevie D','Ahmed A','Andrew W','Joe H','Kein W','Nick F','Shevi A','Anna M']},
-    {time:'8:30-10pm',name:'College Pathway Clinic',type:'other',coaches:['Andrew W','Joe H']},
+    // Joe H is the lead pro (first on the row, the same order the schedule
+    // uses everywhere else). Andrew W stays on the weekly slot. One-day
+    // absences, including his Dec 18 sick day, stay in COVERAGE_OVERRIDES.
+    {time:'8:30-10pm',name:'College Pathway Clinic',type:'other',coaches:['Joe H','Andrew W']},
   ],
   Saturday:[
     {time:'7:30-9am',name:'Team United',type:'other',coaches:['Shevi A']},
@@ -2272,7 +2275,8 @@ function wireNewsTabs(){
 // coaches know it is coming, but the whole row is crossed out and its coaches
 // are not counted. Remove the name from this list the week it actually starts.
 const NOT_RUNNING = [
-  {clinic:'College Pathway Clinic', note:'Not started yet'},
+  // College Pathway Clinic started the week of December 18, 2026. It counts
+  // and displays as a normal active clinic, so it is no longer listed here.
 ];
 function notRunning(name){ return NOT_RUNNING.find(n=>n.clinic===name) || null; }
 
