@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-20-v2">
+<meta name="app-version" content="2026-12-20-v3">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2410,6 +2410,41 @@ const COVERAGE_OVERRIDES = [
     original:'Stevie D', needsSub:true, reason:'vacation' },
   { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
     original:'Stevie D', needsSub:true, reason:'vacation' },
+  // Thu Dec 31 through Sun Jan 3 only: Scotty S is on vacation all day.
+  // No cover named, so each slot he is actually on stays named, shows him
+  // OFF (vacation), and needs a sub. Other coaches on those slots stay.
+  // Private lessons: none. FALL_BASE is unchanged.
+  // Thu Dec 31: Munchkins 4-5pm and Comp Clinic 7-8:30pm. He is not on
+  // TT1, Green 2 Yellow, or Adult 3.5+.
+  { date:'2026-12-31', time:'4-5pm', clinic:'Munchkins',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  { date:'2026-12-31', time:'7-8:30pm', clinic:'Comp Clinic',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  // Fri Jan 1: Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm. He is not
+  // on TT Orange 2 Green, TT Comp, or College Pathway. Stevie D already
+  // has a vacation override on this Comp Clinic; keep that line and add
+  // Scotty S so both show OFF / needing a sub.
+  { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  { date:'2027-01-01', time:'5:30-6:30pm', clinic:'Munchkins',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  // Sat Jan 2: Munchkins 10-11am, Comp Clinic 11am-12:30pm (one line),
+  // and TT Comp 1:30-3:30pm. He is on Saturday TT Comp in FALL_BASE.
+  { date:'2027-01-02', time:'10-11am', clinic:'Munchkins',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  { date:'2027-01-02', time:'11am-12:30pm', clinic:'Comp Clinic',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  { date:'2027-01-02', time:'1:30-3:30pm', clinic:'TT Comp',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  // Sun Jan 3: Munchkins 11am-12pm, Comp Clinic 12-1:30pm, and Adult
+  // 2.5-3.0 5:30-7pm. He is on Adult 2.5-3.0, not Adult Beginner, so
+  // there is no Adult Beginner override. He is not on TT1 or TT Green 2 Y.
+  { date:'2027-01-03', time:'11am-12pm', clinic:'Munchkins',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  { date:'2027-01-03', time:'12-1:30pm', clinic:'Comp Clinic',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
+  { date:'2027-01-03', time:'5:30-7pm', clinic:'Adult 2.5-3.0',
+    original:'Scotty S', needsSub:true, reason:'vacation' },
 ];
 function _normSlotTime(t){
   return String(t||'').replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,'').toLowerCase();
@@ -2584,6 +2619,7 @@ const TEAM_NOTES = [
   {who:'Shevi A', what:'on Sunday, December 20 (this week only), Tauheed B (Coach T) is covering her 8:30-10am Adult 3.5+ clinic. She is working her remaining Sunday clinics: Munchkins, Comp Clinic, and TT1. Private lessons pending.', start:'2026-12-20', end:'2026-12-20'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Scotty S', what:'on vacation Thu Dec 31 through Sun Jan 3 (this week only). No cover named, so every slot needs a sub. Private lessons: none. Thu Dec 31 falls during Winter Break Camp. Fri Jan 1 clinics are pending New Year\u2019s Day confirmation.', start:'2026-12-31', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
