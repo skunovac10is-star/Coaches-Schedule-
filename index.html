@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v2">
+<meta name="app-version" content="2026-12-21-v4">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -480,6 +480,17 @@ body{background:var(--lp-bg) !important}
 /* Day tabs: cleaner, soft shadow */
 .dtab{box-shadow:var(--lp-shadow) !important;border-radius:14px !important}
 .dtab.active{background:#16151A !important;border-color:#16151A !important;box-shadow:0 6px 18px rgba(16,18,28,.18) !important}
+/* Christmas Eve / Christmas Day date pills */
+.dtab.holiday-eve{border-color:#E0863A !important;background:#FFF4E8 !important;color:#9A4E0A !important}
+.dtab.holiday-eve .dt-name{color:#C56A12 !important;opacity:1}
+.dtab.holiday-eve .dt-date{color:#E0863A !important}
+.dtab.holiday-eve.active{background:#E0863A !important;border-color:#E0863A !important;color:#fff !important;box-shadow:0 6px 18px rgba(224,134,58,.28) !important}
+.dtab.holiday-eve.active .dt-name,.dtab.holiday-eve.active .dt-date{color:#fff !important}
+.dtab.holiday-xmas{border-color:#C0392B !important;background:#FDECEA !important;color:#8C1D13 !important}
+.dtab.holiday-xmas .dt-name{color:#A93226 !important;opacity:1}
+.dtab.holiday-xmas .dt-date{color:#C0392B !important}
+.dtab.holiday-xmas.active{background:#C0392B !important;border-color:#C0392B !important;color:#fff !important;box-shadow:0 6px 18px rgba(192,57,43,.28) !important}
+.dtab.holiday-xmas.active .dt-name,.dtab.holiday-xmas.active .dt-date{color:#fff !important}
 
 /* Coach chips: crisper with subtle border */
 .chip{border:1px solid transparent;font-weight:600}
@@ -519,8 +530,12 @@ body{background:var(--lp-bg) !important}
 .day-status.closed{background:#F4F5F7;border-color:#C5CAD3}
 .day-status.camp{background:#EAF4EC;border-color:#B7D7C0}
 .day-status.partial{background:#EEF4FB;border-color:#C5D7EA}
+.day-status.eve{background:#FFF4E8;border-color:#E0863A;border-left:3px solid #E0863A}
+.day-status.xmas{background:#FDECEA;border-color:#C0392B;border-left:3px solid #C0392B}
 .day-status-kicker{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#6b4e00;margin-bottom:3px}
 .day-status.closed .day-status-kicker{color:#3D4450}
+.day-status.eve .day-status-kicker,.day-status.eve .day-status-title{color:#9A4E0A}
+.day-status.xmas .day-status-kicker,.day-status.xmas .day-status-title{color:#8C1D13}
 .day-status.camp .day-status-kicker{color:#1F6B3A}
 .day-status.partial .day-status-kicker{color:#1A5276}
 .day-status-title{font-size:16px;font-weight:800;color:var(--black);line-height:1.25}
@@ -2471,11 +2486,11 @@ const COVERAGE_OVERRIDES = [
 // Dated holiday / closure banners. Shown on the board for that date only.
 // FALL_BASE stays the recurring weekly template.
 const DATE_DAY_STATUS = {
-  '2026-12-24': {kind:'noclinics', title:'No Clinics', detail:'Christmas Eve. Center open 8:00am–4:00pm. No regular clinics today.'},
-  '2026-12-25': {kind:'closed', title:'Center Closed', detail:'Christmas Day. LEGACY is closed. No clinics, including College Pathway.'},
+  '2026-12-24': {kind:'noclinics eve', title:'No Clinics', detail:'Christmas Eve. Center open 8:00am–4:00pm. No regular clinics today.'},
+  '2026-12-25': {kind:'closed xmas', title:'Center Closed', detail:'Christmas Day. LEGACY is closed. No clinics, including College Pathway.'},
   '2026-12-26': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm.'},
-  '2026-12-27': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm.'},
-  '2026-12-28': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 1. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
+  '2026-12-27': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm. USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.'},
+  '2026-12-28': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 1. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.'},
   '2026-12-29': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 2. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
   '2026-12-30': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 3. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
   '2026-12-31': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 4 · New Year\'s Eve. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. No evening clinics.'},
@@ -2673,33 +2688,12 @@ function workedCount(s){
 // Notes auto-hide after `end` passes.
 // weekOf:'YYYY-MM-DD' (the Monday) shows the note only while that week is on screen.
 const TEAM_NOTES = [
-  {who:'Center closed', what:'Labor Day — LEGACY is closed Monday September 7. No clinics that day.', start:'2026-09-07', end:'2026-09-07'},
-  {who:'Andrew W',      what:'out until Monday September 7', start:'2026-08-30', end:'2026-09-07'},
-  {who:'Tuesday Comp Clinic', what:'need a pro \u2014 Anna M is off Tuesdays going forward', start:'2026-09-01', end:'2026-12-31'},
-  {who:'Scotty S',      what:'covering for Lorie today, Wednesday October 14 \u2014 TT Comp 4-6pm and Munchkins 6-7pm', start:'2026-10-14', end:'2026-10-14'},
-  {who:'GALA CLOSURE \u2014 Thu Oct 22 to Sun Oct 25', what:'Everything is off those four days EXCEPT the outdoor clinics listed below. That includes TT1 and Comp Clinic Thursday, Munchkins and TT Comp Friday, TT Comp Saturday, plus Team United and all adult clinics Thursday through Sunday. The board already shows only what is running. Normal programming resumes Monday Oct 26. Families use the standard make-up form and select Gala Closure.', start:'2026-10-16', end:'2026-10-25'},
-  {who:'COLLEGE SHOWCASE \u2014 Sat Nov 7, 1:30-3:30pm', what:'The showcase runs INDOORS. TT Comp runs at the same time and moves OUTSIDE. Showcase coaches: Ahmed A, Anna M, Scotty S, Joe H, Nick F and Coach T. TT Comp: Kris W, Kein W, Stevie D, Sean T, Shevi A and Lorie.', start:'2026-11-02', end:'2026-11-07'},
-  {who:'Andrew W', what:'out sick today, Monday November 16. Shevi A covers his TT Comp 4-6pm.', start:'2026-11-16', end:'2026-11-16'},
-  {who:'Andrew W', what:'on vacation all day Friday, December 11 (this week only). Kris W covers the 4-5:30pm TT Orange 2 Green for Andrew W and Nick F (both OFF). The 6:30-8:30pm TT Comp is canceled for the holiday party, so Andrew is not flagged there and no sub is needed. The 8:30-10pm College Pathway still shows him OFF and needs a sub.', start:'2026-12-11', end:'2026-12-11'},
-  {who:'Andrew W', what:'out sick all day Monday, December 14 (this week only). No cover named for the 4-6pm TT Comp, so it shows him OFF and needs a sub. His privates are canceled.', start:'2026-12-14', end:'2026-12-14'},
-  {who:'Andrew W', what:'out sick all day Tuesday, December 15 (this week only). Anna M covers his 5-7pm TT1. He still shows OFF (sick). His privates are canceled.', start:'2026-12-15', end:'2026-12-15'},
-  {who:'Anna M', what:'covering Andrew W\'s TT1 5-7pm on Tuesday, December 15 (this week only). Andrew stays on the row as OFF (sick).', start:'2026-12-15', end:'2026-12-15'},
-  {who:'Julian C', what:'back tonight, Tuesday, December 15 (this week only) — on TT1 5-7pm and Comp Clinic 7-8:30pm.', start:'2026-12-15', end:'2026-12-15'},
-  {who:'Nick F', what:'is off Tuesday TT1 for good starting Dec 15, 2026.', start:'2026-12-15', end:'2027-12-31'},
-  {who:'Lorie', what:'is on Thursday Comp Clinic 7-8:30pm for good starting Dec 17, 2026.', start:'2026-12-17', end:'2027-12-31'},
-  {who:'Laurence P', what:'off Thursday, December 17 (this week only) for Munchkins 4-5pm and Comp Clinic 7-8:30pm. No cover named, so those two show him OFF and need a sub. He is still working Adult 3.5+ 8:30-10pm. He is not on TT1 5-7pm or Green 2 Yellow 7-8:30pm. Lorie stays on Comp Clinic (standing add, not a one-day cover). His weekly schedule is unchanged.', start:'2026-12-17', end:'2026-12-17'},
-  {who:'Andrew W', what:'out sick all day Friday, December 18 (this week only). Bella N covers his 4-5:30pm TT Orange 2 Green and his 6:30-8:30pm TT Comp. He still shows OFF (sick) on those, and they do not need a sub. The 8:30-10pm College Pathway Clinic is after her 4-8:30 shift, so it still shows him OFF and needs a sub. He is not on Friday Comp Clinic or Munchkins, and he has no Friday clinic before 4pm. His privates are canceled.', start:'2026-12-18', end:'2026-12-18'},
-  {who:'Bella N', what:'on Friday, December 18 only, 4:00-8:30pm. Covers Andrew W on TT Orange 2 Green 4-5:30pm and TT Comp 6:30-8:30pm, and is added to Munchkins 5:30-6:30pm. Not on Comp Clinic 4-5:30pm or College Pathway 8:30-10pm. This week only.', start:'2026-12-18', end:'2026-12-18'},
-  {who:'Shevi A', what:'on Sunday, December 20 (this week only), Tauheed B (Coach T) is covering her 8:30-10am Adult 3.5+ clinic. She is working her remaining Sunday clinics: Munchkins, Comp Clinic, and TT1. Private lessons pending.', start:'2026-12-20', end:'2026-12-20'},
-  {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
-  {who:'No clinics', what:'Thursday, December 24 (Christmas Eve). No regular clinics. Center open 8:00am–4:00pm. Every Thursday clinic is canceled that day, so no coaches are working and no subs are needed.', start:'2026-12-21', end:'2026-12-24', weekOf:'2026-12-21'},
-  {who:'Center closed', what:'Friday, December 25 (Christmas Day). LEGACY is closed. No clinics, including College Pathway. No subs needed.', start:'2026-12-25', end:'2026-12-25', weekOf:'2026-12-21'},
-  {who:'No clinics', what:'Saturday, December 26 and Sunday, December 27. No regular clinics. Center open 8:00am–8:00pm. No subs needed.', start:'2026-12-26', end:'2026-12-27', weekOf:'2026-12-21'},
-  {who:'Winter Break Camp', what:'Monday December 28 through Thursday December 31. No regular clinics, including evening clinics. Center open 8:00am–8:00pm. Winter Break Camp 10:00am–3:00pm: Kris W, Kein W, Shevi A, Anna M, Ahmed A, Joe H. Munchkin Camp 10:00am–3:00pm: Julian C, Bella N, Sean T.', start:'2026-12-28', end:'2026-12-31', weekOf:'2026-12-28'},
-  {who:'New Year\'s Day', what:'Friday, January 1. Regular clinics resume as scheduled, except the 8:30–10pm College Pathway Clinic is OFF. No College Pathway and no sub needed. Stevie D and Scotty S remain OFF on the Friday clinics they are scheduled for.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
-  {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Dec 30–31 have no regular clinics, so no sub is needed those days. Fri Jan 1 Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm still show him OFF and need a sub.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
-  {who:'Scotty S', what:'on vacation Thu Dec 31 through Sun Jan 3 (this week only). No cover named. Private lessons: none. Thu Dec 31 has no regular clinics, so no sub is needed that day. Fri Jan 1 through Sun Jan 3 running clinics still show him OFF and need a sub.', start:'2026-12-31', end:'2027-01-03', weekOf:'2026-12-28'},
-  {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
+  {who:'Thu, Dec 24 (Christmas Eve)', what:'No clinics. Center open 8:00am–4:00pm.', start:'2026-12-24', end:'2027-01-03', hideDate:true},
+  {who:'Fri, Dec 25 (Christmas Day)', what:'Center closed. No clinics.', start:'2026-12-25', end:'2027-01-03', hideDate:true},
+  {who:'Sat, Dec 26 & Sun, Dec 27', what:'No clinics. Center open 8:00am–8:00pm. (USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.)', start:'2026-12-26', end:'2027-01-03', hideDate:true},
+  {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.<br>Winter Break Camp: Kris W, Kein W, Shevi A, Anna M, Ahmed A, Joe H<br>Munchkin Camp: Julian C, Bella N, Sean T', start:'2026-12-28', end:'2027-01-03', hideDate:true},
+  {who:'Fri, Jan 1 (New Year\'s Day)', what:'Regular clinics resume as scheduled, except College Pathway (8:30–10pm) is off.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
+  {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
 (function(){
@@ -2730,7 +2724,10 @@ function renderTeamNotes(){
   }).sort((a,b)=>a.start.localeCompare(b.start));
   if(!active.length){ wrap.style.display='none'; return; }
   wrap.style.display='block';
-  list.innerHTML=active.map(n=>`<li><span class="tn-who">${n.who}</span> <span class="tn-date">${fmtNoteRange(n.start,n.end)}</span> ${n.what}</li>`).join('');
+  list.innerHTML=active.map(n=>{
+    const dateBit = n.hideDate ? '' : ` <span class="tn-date">${fmtNoteRange(n.start,n.end)}</span>`;
+    return `<li><span class="tn-who">${n.who}</span>${dateBit} ${n.what}</li>`;
+  }).join('');
 }
 
 // Week of May 11, 2026 (Mon) — Session 3 Week 9
@@ -2841,9 +2838,11 @@ function buildSchedTabs(){
   DAYS_ORDER.forEach((d,i)=>{
     const t=document.createElement('div');
     const activeDay = isFuture ? 'Monday' : todayName;
-    t.className='dtab'+(d===activeDay?' active':'')+(isFuture?' future':'');
-    t.dataset.day=d;
     const dt=dateForDay(i);
+    const iso=_iso(dt);
+    const holidayCls = iso==='2026-12-24' ? ' holiday-eve' : iso==='2026-12-25' ? ' holiday-xmas' : '';
+    t.className='dtab'+(d===activeDay?' active':'')+(isFuture?' future':'')+holidayCls;
+    t.dataset.day=d;
     const nameLabel = isFuture ? `${MONTHS_SHORT[dt.getMonth()].toUpperCase()} ${d.slice(0,3)}` : d.slice(0,3);
     t.innerHTML=`<span class="dt-name">${nameLabel}</span><span class="dt-date">${dt.getDate()}</span>`;
     t.onclick=()=>{
