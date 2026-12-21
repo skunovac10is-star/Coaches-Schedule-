@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v5">
+<meta name="app-version" content="2026-12-21-v6">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -480,7 +480,7 @@ body{background:var(--lp-bg) !important}
 /* Day tabs: cleaner, soft shadow */
 .dtab{box-shadow:var(--lp-shadow) !important;border-radius:14px !important}
 .dtab.active{background:#16151A !important;border-color:#16151A !important;box-shadow:0 6px 18px rgba(16,18,28,.18) !important}
-/* Christmas Eve, Dec 26–27, and Christmas Day date pills */
+/* Christmas Eve, Dec 26–27, Christmas Day, and Winter Break Camp date pills */
 .dtab.holiday-eve{border-color:#E0863A !important;background:#FFF4E8 !important;color:#9A4E0A !important}
 .dtab.holiday-eve .dt-name{color:#C56A12 !important;opacity:1}
 .dtab.holiday-eve .dt-date{color:#E0863A !important}
@@ -491,6 +491,11 @@ body{background:var(--lp-bg) !important}
 .dtab.holiday-xmas .dt-date{color:#C0392B !important}
 .dtab.holiday-xmas.active{background:#C0392B !important;border-color:#C0392B !important;color:#fff !important;box-shadow:0 6px 18px rgba(192,57,43,.28) !important}
 .dtab.holiday-xmas.active .dt-name,.dtab.holiday-xmas.active .dt-date{color:#fff !important}
+.dtab.holiday-camp{border-color:#2F6FBF !important;background:#EAF3FC !important;color:#0C447C !important;border-style:solid !important}
+.dtab.holiday-camp .dt-name{color:#1A5276 !important;opacity:1}
+.dtab.holiday-camp .dt-date{color:#2F6FBF !important}
+.dtab.holiday-camp.active{background:#2F6FBF !important;border-color:#2F6FBF !important;color:#fff !important;box-shadow:0 6px 18px rgba(47,111,191,.28) !important}
+.dtab.holiday-camp.active .dt-name,.dtab.holiday-camp.active .dt-date{color:#fff !important}
 
 /* Coach chips: crisper with subtle border */
 .chip{border:1px solid transparent;font-weight:600}
@@ -528,7 +533,7 @@ body{background:var(--lp-bg) !important}
 /* Dated holiday / closure banner on the weekly board. Does not change FALL_BASE. */
 .day-status{background:#FFF7DB;border:1px solid #F0D97A;border-radius:var(--rlg);padding:.85rem 1rem;margin-bottom:.9rem}
 .day-status.closed{background:#F4F5F7;border-color:#C5CAD3}
-.day-status.camp{background:#EAF4EC;border-color:#B7D7C0}
+.day-status.camp{background:#EAF3FC;border-color:#2F6FBF;border-left:3px solid #2F6FBF}
 .day-status.partial{background:#EEF4FB;border-color:#C5D7EA}
 .day-status.eve{background:#FFF4E8;border-color:#E0863A;border-left:3px solid #E0863A}
 .day-status.xmas{background:#FDECEA;border-color:#C0392B;border-left:3px solid #C0392B}
@@ -536,7 +541,7 @@ body{background:var(--lp-bg) !important}
 .day-status.closed .day-status-kicker{color:#3D4450}
 .day-status.eve .day-status-kicker,.day-status.eve .day-status-title{color:#9A4E0A}
 .day-status.xmas .day-status-kicker,.day-status.xmas .day-status-title{color:#8C1D13}
-.day-status.camp .day-status-kicker{color:#1F6B3A}
+.day-status.camp .day-status-kicker,.day-status.camp .day-status-title{color:#0C447C}
 .day-status.partial .day-status-kicker{color:#1A5276}
 .day-status-title{font-size:16px;font-weight:800;color:var(--black);line-height:1.25}
 .day-status-detail{font-size:12.5px;color:var(--gray-700);line-height:1.45;margin-top:4px}
@@ -2490,10 +2495,10 @@ const DATE_DAY_STATUS = {
   '2026-12-25': {kind:'closed xmas', title:'Center Closed', detail:'Christmas Day. LEGACY is closed. No clinics, including College Pathway.'},
   '2026-12-26': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm. Lessons and court rentals available.'},
   '2026-12-27': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm. Lessons and court rentals available. Hosting a tournament (USTA Boys/Girls 12s L5 Open).'},
-  '2026-12-28': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 1. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.'},
-  '2026-12-29': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 2. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
-  '2026-12-30': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 3. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
-  '2026-12-31': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 4 · New Year\'s Eve. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. No evening clinics.'},
+  '2026-12-28': {kind:'camp', title:'Winter Break Camp - No regular schedule', detail:'Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. Center open 8:00am–8:00pm. USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.'},
+  '2026-12-29': {kind:'camp', title:'Winter Break Camp - No regular schedule', detail:'Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. Center open 8:00am–8:00pm.'},
+  '2026-12-30': {kind:'camp', title:'Winter Break Camp - No regular schedule', detail:'Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. Center open 8:00am–8:00pm.'},
+  '2026-12-31': {kind:'camp', title:'Winter Break Camp - No regular schedule', detail:'Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. Center open 8:00am–8:00pm. New Year\'s Eve. No evening clinics.'},
   '2027-01-01': {kind:'partial', title:'Regular clinics resume', detail:'New Year\'s Day. Regular clinics run as scheduled, except the 8:30–10pm College Pathway Clinic is OFF. No sub needed for College Pathway.'},
 };
 // Extra dated sessions that are not on FALL_BASE. Camp rows appear above the
@@ -2840,7 +2845,7 @@ function buildSchedTabs(){
     const activeDay = isFuture ? 'Monday' : todayName;
     const dt=dateForDay(i);
     const iso=_iso(dt);
-    const holidayCls = (iso==='2026-12-24' || iso==='2026-12-26' || iso==='2026-12-27') ? ' holiday-eve' : iso==='2026-12-25' ? ' holiday-xmas' : '';
+    const holidayCls = (iso==='2026-12-24' || iso==='2026-12-26' || iso==='2026-12-27') ? ' holiday-eve' : iso==='2026-12-25' ? ' holiday-xmas' : (iso==='2026-12-28' || iso==='2026-12-29' || iso==='2026-12-30' || iso==='2026-12-31') ? ' holiday-camp' : '';
     t.className='dtab'+(d===activeDay?' active':'')+(isFuture?' future':'')+holidayCls;
     t.dataset.day=d;
     const nameLabel = isFuture ? `${MONTHS_SHORT[dt.getMonth()].toUpperCase()} ${d.slice(0,3)}` : d.slice(0,3);
