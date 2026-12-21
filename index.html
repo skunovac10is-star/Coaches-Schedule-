@@ -991,6 +991,7 @@ const ALL_COACHES = [
   {id:'sanjin',name:'Sanjin Kunovac',abbr:'Sanjin K',phone:'',email:'',type:'pro',level:'VP of Tennis'},
   {id:'julian',name:'Julian Casabon',abbr:'Julian C',phone:'',email:'',type:'jr',level:'Adult clinics'},
   {id:'bella',name:'Bella Nichilo',abbr:'Bella N',phone:'',email:'',type:'jr',level:'L3 — all but TT1'},
+  {id:'nathan',name:'Nathan Dolgushev',abbr:'Nathan D',phone:'',email:'',type:'jr',level:'Winter Break Camp'},
 ];
 
 // ===== SUMMER CAMP SCHEDULE — Week 1 (Jun 9–13) =====
@@ -2542,13 +2543,15 @@ const DATE_DAY_STATUS = {
 };
 // Extra dated sessions that are not on FALL_BASE. On camp days these are the
 // only sessions shown; canceled regular clinics are omitted from the board.
-const _WINTER_BREAK_CAMP = {time:'10am-3pm', name:'Winter Break Camp', type:'comp', coaches:['Kris W','Kein W','Shevi A','Ahmed A','Joe H','Julian C','Andrew W','Lorie']};
+const _WINTER_BREAK_CAMP = {time:'10am-3pm', name:'Winter Break Camp', type:'comp', coaches:['Kris W','Kein W','Shevi A','Ahmed A','Joe H','Julian C','Andrew W','Lorie','Nathan D']};
+// Thu Dec 31: Shevi A and Julian C are not working camp (his words, Dec 21).
+const _WINTER_BREAK_CAMP_DEC31 = Object.assign({}, _WINTER_BREAK_CAMP, {coaches:_WINTER_BREAK_CAMP.coaches.filter(c=>c!=='Shevi A' && c!=='Julian C')});
 const _MUNCHKIN_CAMP = {time:'10am-3pm', name:'Munchkin Camp', type:'munch', coaches:['Bella N','Sean T','Anna M']};
 const DATE_EXTRA_SLOTS = {
   '2026-12-28': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
   '2026-12-29': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
   '2026-12-30': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
-  '2026-12-31': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
+  '2026-12-31': [_WINTER_BREAK_CAMP_DEC31, _MUNCHKIN_CAMP],
 };
 // Cancel every regular clinic on no-clinic / closed / camp days. Generated
 // from FALL_BASE so a later template edit cannot leave a holiday slot running.
