@@ -2737,18 +2737,19 @@ function workedCount(s){
 // weekOf:'YYYY-MM-DD' (the Monday) shows the note only while that week is on screen.
 // Without weekOf, a note shows only in the week(s) its start..through dates fall in.
 // through:'YYYY-MM-DD' (optional) is the last day the note is about, for the date badge.
+// Keep notes short (e.g. 'Julian C covers Stevie D.'); clinic names and coaches show when the day is tapped.
 // Notes are grouped by start date and colored to match that date's day pill (dateTone).
 const TEAM_NOTES = [
   {who:'Thu, Dec 24 (Christmas Eve)', what:'No clinics. Center open 8:00am–4:00pm.', start:'2026-12-24', end:'2027-01-03', hideDate:true},
   {who:'Fri, Dec 25 (Christmas Day)', what:'Center closed. No clinics.', start:'2026-12-25', end:'2027-01-03', hideDate:true},
   {who:'Sat, Dec 26 & Sun, Dec 27', what:'No clinics. Center open 8:00am–8:00pm. Lessons and court rentals available. (USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.)', start:'2026-12-26', through:'2026-12-27', end:'2027-01-03', hideDate:true},
-  {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.<br>Winter Break Camp: Kris W, Kein W, Shevi A, Ahmed A, Joe H, Julian C, Andrew W, Lorie<br>Munchkin Camp: Bella N, Sean T, Anna M', start:'2026-12-28', through:'2026-12-31', end:'2027-01-03', hideDate:true},
-  {who:'Fri, Jan 1 (New Year\'s Day)', what:'Regular clinics resume as scheduled, except College Pathway (8:30–10pm) is off.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
-  {who:'Julian C', what:'covers Stevie D (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
-  {who:'Bella N', what:'covers Scotty S (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
-  {who:'Bella N', what:'covers Scotty S (vacation) on Saturday, January 2 in Munchkins 10-11am, Comp Clinic 11am-12:30pm and TT Comp 1:30-3:30pm (this week only).', start:'2027-01-02', end:'2027-01-02', weekOf:'2026-12-28'},
-  {who:'Bella N', what:'covers Scotty S (vacation) on Sunday, January 3 in Munchkins 11am-12pm, Comp Clinic 12-1:30pm and Adult 2.5-3.0 5:30-7pm (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
-  {who:'Julian C', what:'added to Comp Clinic 12-1:30pm and TT1 2:30-4:30pm on Sunday, January 3 (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
+  {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.', start:'2026-12-28', through:'2026-12-31', end:'2027-01-03', hideDate:true},
+  {who:'Fri, Jan 1 (New Year\'s Day)', what:'No College Pathway.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
+  {who:'Julian C', what:'covers Stevie D.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Bella N', what:'covers Scotty S.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Bella N', what:'covers Scotty S.', start:'2027-01-02', end:'2027-01-02', weekOf:'2026-12-28'},
+  {who:'Bella N', what:'covers Scotty S.', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
+  {who:'Julian C', what:'added for the day.', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', through:'2027-01-03', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
