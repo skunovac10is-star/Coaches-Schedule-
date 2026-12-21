@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-20-v3">
+<meta name="app-version" content="2026-12-21-v1">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2406,6 +2406,19 @@ const COVERAGE_OVERRIDES = [
   // stay. Private lessons pending. Do not edit FALL_BASE.
   { date:'2026-12-20', time:'8:30-10am', clinic:'Adult 3.5+',
     original:'Shevi A', cover:'Coach T' },
+  // Thu Dec 24 only: no clinics (Christmas Eve). Every Thursday slot is
+  // canceled for that date, so nobody shows as working and no subs are
+  // flagged. FALL_BASE is unchanged.
+  { date:'2026-12-24', time:'4-5pm', clinic:'Munchkins',
+    canceled:true, reason:'no clinics Christmas Eve' },
+  { date:'2026-12-24', time:'5-7pm', clinic:'TT1',
+    canceled:true, reason:'no clinics Christmas Eve' },
+  { date:'2026-12-24', time:'7-8:30pm', clinic:'Comp Clinic',
+    canceled:true, reason:'no clinics Christmas Eve' },
+  { date:'2026-12-24', time:'7-8:30pm', clinic:'Green 2 Yellow',
+    canceled:true, reason:'no clinics Christmas Eve' },
+  { date:'2026-12-24', time:'8:30-10pm', clinic:'Adult 3.5+',
+    canceled:true, reason:'no clinics Christmas Eve' },
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
     original:'Stevie D', needsSub:true, reason:'vacation' },
   { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
@@ -2618,6 +2631,7 @@ const TEAM_NOTES = [
   {who:'Bella N', what:'on Friday, December 18 only, 4:00-8:30pm. Covers Andrew W on TT Orange 2 Green 4-5:30pm and TT Comp 6:30-8:30pm, and is added to Munchkins 5:30-6:30pm. Not on Comp Clinic 4-5:30pm or College Pathway 8:30-10pm. This week only.', start:'2026-12-18', end:'2026-12-18'},
   {who:'Shevi A', what:'on Sunday, December 20 (this week only), Tauheed B (Coach T) is covering her 8:30-10am Adult 3.5+ clinic. She is working her remaining Sunday clinics: Munchkins, Comp Clinic, and TT1. Private lessons pending.', start:'2026-12-20', end:'2026-12-20'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
+  {who:'No clinics', what:'Thursday, December 24 (Christmas Eve). Every Thursday clinic is canceled that day, so no coaches are working and no subs are needed.', start:'2026-12-21', end:'2026-12-24', weekOf:'2026-12-21'},
   {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Scotty S', what:'on vacation Thu Dec 31 through Sun Jan 3 (this week only). No cover named, so every slot needs a sub. Private lessons: none. Thu Dec 31 falls during Winter Break Camp. Fri Jan 1 clinics are pending New Year\u2019s Day confirmation.', start:'2026-12-31', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
