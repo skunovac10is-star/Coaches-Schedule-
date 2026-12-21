@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v13">
+<meta name="app-version" content="2026-12-21-v14">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2499,6 +2499,9 @@ const COVERAGE_OVERRIDES = [
   // Sun Jan 3 only: Julian C added to Comp Clinic 12-1:30pm as an extra
   // coach. Bella N's cover for Scotty S on that clinic stays.
   { date:'2027-01-03', time:'12-1:30pm', clinic:'Comp Clinic', add:'Julian C' },
+  // Sun Jan 3 only: Julian C also added to TT1 2:30-4:30pm, alongside
+  // Andrew W's standing Sunday spot.
+  { date:'2027-01-03', time:'2:30-4:30pm', clinic:'TT1', add:'Julian C' },
 ];
 // Dated holiday / closure banners. Shown on the board for that date only.
 // FALL_BASE stays the recurring weekly template.
@@ -2718,7 +2721,7 @@ const TEAM_NOTES = [
   {who:'Bella N', what:'covers Scotty S (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Saturday, January 2 in Munchkins 10-11am, Comp Clinic 11am-12:30pm and TT Comp 1:30-3:30pm (this week only).', start:'2027-01-02', end:'2027-01-02', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Sunday, January 3 in Munchkins 11am-12pm, Comp Clinic 12-1:30pm and Adult 2.5-3.0 5:30-7pm (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
-  {who:'Julian C', what:'added to Comp Clinic 12-1:30pm on Sunday, January 3 (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
+  {who:'Julian C', what:'added to Comp Clinic 12-1:30pm and TT1 2:30-4:30pm on Sunday, January 3 (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
