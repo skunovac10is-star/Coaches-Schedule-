@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v14">
+<meta name="app-version" content="2026-12-21-v15">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2475,6 +2475,18 @@ const COVERAGE_OVERRIDES = [
   // stay. Private lessons pending. Do not edit FALL_BASE.
   { date:'2026-12-20', time:'8:30-10am', clinic:'Adult 3.5+',
     original:'Shevi A', cover:'Coach T' },
+  // Tue Dec 22 only: Julian C works 5-8:30pm. Added to TT1 5-7pm and
+  // Comp Clinic 7-8:30pm (same as Dec 15). TT Orange 2 Green also runs
+  // 7-8:30pm; he can only be on one, so he is not added there.
+  { date:'2026-12-22', time:'5-7pm', clinic:'TT1', add:'Julian C' },
+  { date:'2026-12-22', time:'7-8:30pm', clinic:'Comp Clinic', add:'Julian C' },
+  // Wed Dec 23 only: Julian C works 4-9pm, on every clinic in that window.
+  // Laurence P is off TT Comp 4-6pm that day; Julian takes his spot there.
+  // Laurence keeps his other Wednesday clinics. Do not edit FALL_BASE.
+  { date:'2026-12-23', time:'4-6pm', clinic:'TT Comp',
+    original:'Laurence P', cover:'Julian C' },
+  { date:'2026-12-23', time:'6-7pm', clinic:'Munchkins', add:'Julian C' },
+  { date:'2026-12-23', time:'7-9pm', clinic:'TT1', add:'Julian C' },
   // Fri Jan 1 only: regular clinics resume, except College Pathway is OFF.
   // No sub needed. Stevie D and Scotty S vacation lines below still apply
   // to the Friday clinics that are running.
