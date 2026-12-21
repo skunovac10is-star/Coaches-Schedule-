@@ -2735,6 +2735,7 @@ function workedCount(s){
 // note: { who:'Name', what:'on vacation' | 'away' | ..., start:'YYYY-MM-DD', end:'YYYY-MM-DD' }
 // Notes auto-hide after `end` passes.
 // weekOf:'YYYY-MM-DD' (the Monday) shows the note only while that week is on screen.
+// Without weekOf, a note shows only in the week(s) its start..through dates fall in.
 // through:'YYYY-MM-DD' (optional) is the last day the note is about, for the date badge.
 // Notes are grouped by start date and colored to match that date's day pill (dateTone).
 const TEAM_NOTES = [
@@ -2784,9 +2785,12 @@ function renderTeamNotes(){
   const tmr=new Date(today); tmr.setDate(tmr.getDate()+1);
   const tmrISO=_iso(tmr);
   const viewing=_iso(WEEK_START);
+  // A note shows only in the week its dates fall in (start through `through`).
+  const weekEnd=_iso(dateForDay(6));
   const active=TEAM_NOTES.filter(n=>{
     if(n.weekOf) return n.weekOf===viewing;
-    return new Date(n.end+'T23:59:59')>=today;
+    if(new Date(n.end+'T23:59:59')<today) return false;
+    return n.start<=weekEnd && (n.through||n.start)>=viewing;
   }).sort((a,b)=>a.start.localeCompare(b.start));
   const cnt=document.getElementById('tn-count');
   if(!active.length){ wrap.style.display='none'; if(cnt) cnt.textContent=''; return; }
