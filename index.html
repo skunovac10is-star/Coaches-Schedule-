@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v1">
+<meta name="app-version" content="2026-12-21-v2">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -514,6 +514,17 @@ body{background:var(--lp-bg) !important}
 .cov-badge{flex:1 1 100%;margin-top:2px;background:#FFF7DB;border:1px solid #F0D97A;color:#6b4e00;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.1px;line-height:1.35;padding:6px 8px;border-radius:6px;text-transform:none}
 .cov-badge.needs-sub{background:#FFF1F0;border-color:#F5C2C0;color:#8C2F2F}
 .cov-badge.canceled{background:#F4F5F7;border-color:#C5CAD3;color:#3D4450}
+/* Dated holiday / closure banner on the weekly board. Does not change FALL_BASE. */
+.day-status{background:#FFF7DB;border:1px solid #F0D97A;border-radius:var(--rlg);padding:.85rem 1rem;margin-bottom:.9rem}
+.day-status.closed{background:#F4F5F7;border-color:#C5CAD3}
+.day-status.camp{background:#EAF4EC;border-color:#B7D7C0}
+.day-status.partial{background:#EEF4FB;border-color:#C5D7EA}
+.day-status-kicker{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#6b4e00;margin-bottom:3px}
+.day-status.closed .day-status-kicker{color:#3D4450}
+.day-status.camp .day-status-kicker{color:#1F6B3A}
+.day-status.partial .day-status-kicker{color:#1A5276}
+.day-status-title{font-size:16px;font-weight:800;color:var(--black);line-height:1.25}
+.day-status-detail{font-size:12.5px;color:var(--gray-700);line-height:1.45;margin-top:4px}
 /* Scheduled coach stays visible, but the shift is marked off and still needs a sub. */
 .chip-needssub{background:#FFF1F0 !important;color:#8C2F2F !important;border-color:#F5C2C0 !important}
 .chip-needssub .ns-name{text-decoration:line-through;text-decoration-thickness:1.5px}
@@ -1925,7 +1936,9 @@ function printWeek(){
     const dt=dateForDay(i);
     html+=`<h2 style="font-family:Inter,sans-serif;margin:18px 0 8px;font-size:16px;border-bottom:2px solid #000;padding-bottom:4px">${d} — ${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}</h2>`;
     const dateISO=_iso(dt);
-    (ACTIVE_SCHEDULE[d]||[]).forEach(s=>{
+    const dayStatus=dayStatusHtml(dateISO);
+    if(dayStatus) html+=dayStatus;
+    slotsForDate(d, dateISO).forEach(s=>{
       const view=displaySlot(s, dateISO);
       const chips=view._canceled
         ? '(canceled — no coaches working)'
@@ -1948,13 +1961,15 @@ function showResetHelp(){
 }
 
 function getScheduledAbbrs(dayName){
-  const d = ACTIVE_SCHEDULE[dayName]; if(!d) return new Set();
   const idx = DAYS_ORDER.indexOf(dayName);
   const dateISO = idx>-1 ? _iso(dateForDay(idx)) : '';
+  const d = dateISO ? slotsForDate(dayName, dateISO) : (ACTIVE_SCHEDULE[dayName]||[]);
+  if(!d.length && !(ACTIVE_SCHEDULE[dayName]||[]).length) return new Set();
   const s = new Set();
   d.forEach(sess=>{
-    const coaches = dateISO ? displaySlot(sess, dateISO).coaches : sess.coaches;
-    coaches.forEach(c=>s.add(c));
+    const view = dateISO ? displaySlot(sess, dateISO) : sess;
+    if(view._canceled) return;
+    (view.coaches||[]).forEach(c=>s.add(c));
   });
   return s;
 }
@@ -2024,7 +2039,8 @@ function setLayout(mode){
 function renderSchedule(day){
   const tl = document.getElementById('timeline');
   tl.innerHTML='';
-  const slots = ACTIVE_SCHEDULE[day]||[];
+  const _dayISO = _iso(dateForDay(Math.max(0, DAYS_ORDER.indexOf(day))));
+  const slots = slotsForDate(day, _dayISO);
   const isSummer = slots.some(s=>s.session);
   const lt=document.getElementById('layout-toggle');
   if(lt) lt.style.display = isSummer ? 'flex' : 'none';
@@ -2037,7 +2053,12 @@ function renderSchedule(day){
   // Default school-year timeline layout.
   // Date-only attendance (NO_SHOWS) and coverage swaps (COVERAGE_OVERRIDES)
   // are applied on a display copy so the recurring template is never edited.
-  const _dayISO = _iso(dateForDay(Math.max(0, DAYS_ORDER.indexOf(day))));
+  const statusHtml = dayStatusHtml(_dayISO);
+  if(statusHtml){
+    const banner=document.createElement('div');
+    banner.innerHTML=statusHtml;
+    if(banner.firstChild) tl.appendChild(banner.firstChild);
+  }
   slots.forEach(s=>{
     const view = displaySlot(s, _dayISO);
     const row=document.createElement('div');
@@ -2406,33 +2427,21 @@ const COVERAGE_OVERRIDES = [
   // stay. Private lessons pending. Do not edit FALL_BASE.
   { date:'2026-12-20', time:'8:30-10am', clinic:'Adult 3.5+',
     original:'Shevi A', cover:'Coach T' },
-  // Thu Dec 24 only: no clinics (Christmas Eve). Every Thursday slot is
-  // canceled for that date, so nobody shows as working and no subs are
-  // flagged. FALL_BASE is unchanged.
-  { date:'2026-12-24', time:'4-5pm', clinic:'Munchkins',
-    canceled:true, reason:'no clinics Christmas Eve' },
-  { date:'2026-12-24', time:'5-7pm', clinic:'TT1',
-    canceled:true, reason:'no clinics Christmas Eve' },
-  { date:'2026-12-24', time:'7-8:30pm', clinic:'Comp Clinic',
-    canceled:true, reason:'no clinics Christmas Eve' },
-  { date:'2026-12-24', time:'7-8:30pm', clinic:'Green 2 Yellow',
-    canceled:true, reason:'no clinics Christmas Eve' },
-  { date:'2026-12-24', time:'8:30-10pm', clinic:'Adult 3.5+',
-    canceled:true, reason:'no clinics Christmas Eve' },
+  // Fri Jan 1 only: regular clinics resume, except College Pathway is OFF.
+  // No sub needed. Stevie D and Scotty S vacation lines below still apply
+  // to the Friday clinics that are running.
+  { date:'2027-01-01', time:'8:30-10pm', clinic:'College Pathway Clinic',
+    canceled:true, reason:'no College Pathway on New Year\'s Day' },
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
     original:'Stevie D', needsSub:true, reason:'vacation' },
   { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
     original:'Stevie D', needsSub:true, reason:'vacation' },
   // Thu Dec 31 through Sun Jan 3 only: Scotty S is on vacation all day.
-  // No cover named, so each slot he is actually on stays named, shows him
-  // OFF (vacation), and needs a sub. Other coaches on those slots stay.
-  // Private lessons: none. FALL_BASE is unchanged.
-  // Thu Dec 31: Munchkins 4-5pm and Comp Clinic 7-8:30pm. He is not on
-  // TT1, Green 2 Yellow, or Adult 3.5+.
-  { date:'2026-12-31', time:'4-5pm', clinic:'Munchkins',
-    original:'Scotty S', needsSub:true, reason:'vacation' },
-  { date:'2026-12-31', time:'7-8:30pm', clinic:'Comp Clinic',
-    original:'Scotty S', needsSub:true, reason:'vacation' },
+  // No cover named, so each running slot he is actually on stays named,
+  // shows him OFF (vacation), and needs a sub. Other coaches on those
+  // slots stay. Private lessons: none. FALL_BASE is unchanged.
+  // Thu Dec 31 has no regular clinics (Winter Break Camp), so there is
+  // no Scotty S needs-sub line that day.
   // Fri Jan 1: Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm. He is not
   // on TT Orange 2 Green, TT Comp, or College Pathway. Stevie D already
   // has a vacation override on this Comp Clinic; keep that line and add
@@ -2459,12 +2468,54 @@ const COVERAGE_OVERRIDES = [
   { date:'2027-01-03', time:'5:30-7pm', clinic:'Adult 2.5-3.0',
     original:'Scotty S', needsSub:true, reason:'vacation' },
 ];
+// Dated holiday / closure banners. Shown on the board for that date only.
+// FALL_BASE stays the recurring weekly template.
+const DATE_DAY_STATUS = {
+  '2026-12-24': {kind:'noclinics', title:'No Clinics', detail:'Christmas Eve. Center open 8:00am–4:00pm. No regular clinics today.'},
+  '2026-12-25': {kind:'closed', title:'Center Closed', detail:'Christmas Day. LEGACY is closed. No clinics, including College Pathway.'},
+  '2026-12-26': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm.'},
+  '2026-12-27': {kind:'noclinics', title:'No Clinics', detail:'No regular clinics. Center open 8:00am–8:00pm.'},
+  '2026-12-28': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 1. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
+  '2026-12-29': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 2. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
+  '2026-12-30': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 3. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm.'},
+  '2026-12-31': {kind:'camp', title:'No Regular Clinics', detail:'Winter Break Camp Day 4 · New Year\'s Eve. Center open 8:00am–8:00pm. Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. No evening clinics.'},
+  '2027-01-01': {kind:'partial', title:'Regular clinics resume', detail:'New Year\'s Day. Regular clinics run as scheduled, except the 8:30–10pm College Pathway Clinic is OFF. No sub needed for College Pathway.'},
+};
+// Extra dated sessions that are not on FALL_BASE. Camp rows appear above the
+// canceled regular clinics so My Schedule and the weekly board both show them.
+const _WINTER_BREAK_CAMP = {time:'10am-3pm', name:'Winter Break Camp', type:'comp', coaches:['Kris W','Kein W','Shevi A','Anna M','Ahmed A','Joe H']};
+const _MUNCHKIN_CAMP = {time:'10am-3pm', name:'Munchkin Camp', type:'munch', coaches:['Julian C','Bella N','Sean T']};
+const DATE_EXTRA_SLOTS = {
+  '2026-12-28': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
+  '2026-12-29': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
+  '2026-12-30': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
+  '2026-12-31': [_WINTER_BREAK_CAMP, _MUNCHKIN_CAMP],
+};
+// Cancel every regular clinic on no-clinic / closed / camp days. Generated
+// from FALL_BASE so a later template edit cannot leave a holiday slot running.
+const NO_REGULAR_CLINICS = [
+  {date:'2026-12-24', day:'Thursday', reason:'no clinics Christmas Eve'},
+  {date:'2026-12-25', day:'Friday', reason:'center closed Christmas Day'},
+  {date:'2026-12-26', day:'Saturday', reason:'no clinics'},
+  {date:'2026-12-27', day:'Sunday', reason:'no clinics'},
+  {date:'2026-12-28', day:'Monday', reason:'no regular clinics — Winter Break Camp'},
+  {date:'2026-12-29', day:'Tuesday', reason:'no regular clinics — Winter Break Camp'},
+  {date:'2026-12-30', day:'Wednesday', reason:'no regular clinics — Winter Break Camp'},
+  {date:'2026-12-31', day:'Thursday', reason:'no regular clinics — Winter Break Camp'},
+];
 function _normSlotTime(t){
   return String(t||'').replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,'').toLowerCase();
 }
 function _esc(s){
   return String(s==null?'':s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
+NO_REGULAR_CLINICS.forEach(info=>{
+  (FALL_BASE[info.day]||[]).forEach(s=>{
+    const already = COVERAGE_OVERRIDES.some(o =>
+      o.date===info.date && o.canceled && o.clinic===s.name && (!o.time || _normSlotTime(o.time)===_normSlotTime(s.time)));
+    if(!already) COVERAGE_OVERRIDES.push({date:info.date, time:s.time, clinic:s.name, canceled:true, reason:info.reason});
+  });
+});
 function coverageOverridesFor(dateISO, slot){
   const name = slot.name || slot.program || '';
   const time = _normSlotTime(slot.time);
@@ -2565,6 +2616,16 @@ function displaySlot(slot, dateISO){
     _canceled: !!applied.canceled
   });
 }
+function slotsForDate(dayName, dateISO){
+  const extras = (DATE_EXTRA_SLOTS[dateISO]||[]).map(s=>Object.assign({}, s, {coaches:(s.coaches||[]).slice()}));
+  return extras.concat(ACTIVE_SCHEDULE[dayName]||[]);
+}
+function dayStatusHtml(dateISO){
+  const st = DATE_DAY_STATUS[dateISO];
+  if(!st) return '';
+  const kind = st.kind ? ` ${st.kind}` : '';
+  return `<div class="day-status${kind}"><div class="day-status-kicker">Holiday schedule</div><div class="day-status-title">${_esc(st.title)}</div><div class="day-status-detail">${_esc(st.detail)}</div></div>`;
+}
 function clinicLabel(view){ return (view && (view.name||view.program)) || ''; }
 function slotBlockClass(view){
   if(view._canceled) return `${view.type||''} t-canceled`;
@@ -2631,9 +2692,13 @@ const TEAM_NOTES = [
   {who:'Bella N', what:'on Friday, December 18 only, 4:00-8:30pm. Covers Andrew W on TT Orange 2 Green 4-5:30pm and TT Comp 6:30-8:30pm, and is added to Munchkins 5:30-6:30pm. Not on Comp Clinic 4-5:30pm or College Pathway 8:30-10pm. This week only.', start:'2026-12-18', end:'2026-12-18'},
   {who:'Shevi A', what:'on Sunday, December 20 (this week only), Tauheed B (Coach T) is covering her 8:30-10am Adult 3.5+ clinic. She is working her remaining Sunday clinics: Munchkins, Comp Clinic, and TT1. Private lessons pending.', start:'2026-12-20', end:'2026-12-20'},
   {who:'TT Comp', what:'canceled Friday, December 11, 6:30-8:30pm for the LEGACY holiday party (this week only). Nobody is working it and no sub is needed.', start:'2026-12-11', end:'2026-12-11'},
-  {who:'No clinics', what:'Thursday, December 24 (Christmas Eve). Every Thursday clinic is canceled that day, so no coaches are working and no subs are needed.', start:'2026-12-21', end:'2026-12-24', weekOf:'2026-12-21'},
-  {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Not sure which days need coverage; Jan 1 clinics pending confirmation since it is New Year\u2019s Day.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
-  {who:'Scotty S', what:'on vacation Thu Dec 31 through Sun Jan 3 (this week only). No cover named, so every slot needs a sub. Private lessons: none. Thu Dec 31 falls during Winter Break Camp. Fri Jan 1 clinics are pending New Year\u2019s Day confirmation.', start:'2026-12-31', end:'2027-01-03', weekOf:'2026-12-28'},
+  {who:'No clinics', what:'Thursday, December 24 (Christmas Eve). No regular clinics. Center open 8:00am–4:00pm. Every Thursday clinic is canceled that day, so no coaches are working and no subs are needed.', start:'2026-12-21', end:'2026-12-24', weekOf:'2026-12-21'},
+  {who:'Center closed', what:'Friday, December 25 (Christmas Day). LEGACY is closed. No clinics, including College Pathway. No subs needed.', start:'2026-12-25', end:'2026-12-25', weekOf:'2026-12-21'},
+  {who:'No clinics', what:'Saturday, December 26 and Sunday, December 27. No regular clinics. Center open 8:00am–8:00pm. No subs needed.', start:'2026-12-26', end:'2026-12-27', weekOf:'2026-12-21'},
+  {who:'Winter Break Camp', what:'Monday December 28 through Thursday December 31. No regular clinics, including evening clinics. Center open 8:00am–8:00pm. Winter Break Camp 10:00am–3:00pm: Kris W, Kein W, Shevi A, Anna M, Ahmed A, Joe H. Munchkin Camp 10:00am–3:00pm: Julian C, Bella N, Sean T.', start:'2026-12-28', end:'2026-12-31', weekOf:'2026-12-28'},
+  {who:'New Year\'s Day', what:'Friday, January 1. Regular clinics resume as scheduled, except the 8:30–10pm College Pathway Clinic is OFF. No College Pathway and no sub needed. Stevie D and Scotty S remain OFF on the Friday clinics they are scheduled for.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Stevie D', what:'on vacation Wed Dec 30 to Fri Jan 1 (this week only). No cover named. Dec 30–31 have no regular clinics, so no sub is needed those days. Fri Jan 1 Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm still show him OFF and need a sub.', start:'2026-12-30', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Scotty S', what:'on vacation Thu Dec 31 through Sun Jan 3 (this week only). No cover named. Private lessons: none. Thu Dec 31 has no regular clinics, so no sub is needed that day. Fri Jan 1 through Sun Jan 3 running clinics still show him OFF and need a sub.', start:'2026-12-31', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'GALA WEEK \u2014 outdoors, weather dependent', what:'Thu Oct 22: Munchkins. Fri Oct 23: Comp Clinic and TT Orange 2 Green. Sat Oct 24: Munchkins and Comp Clinic. Sun Oct 25: Munchkins, Comp Clinic, TT1 and TT Green 2 Y. These are the only clinics running those four days. They move outdoors, so check the weather before you travel.', start:'2026-10-16', end:'2026-10-25'},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
@@ -2997,7 +3062,8 @@ function onDateChange(n,dateStr){
   warn.style.display='none';
   const dayBlock=document.getElementById(`day-${n}`);
   dayBlock.dataset.date=dateStr;
-  if(!day||!ACTIVE_SCHEDULE[day]){
+  const daySlots = day ? slotsForDate(day, dateStr) : [];
+  if(!day||!daySlots.length){
     picker.style.display='none';
     noMsg.textContent='No sessions scheduled on that date.';
     noMsg.style.display='block';
@@ -3005,7 +3071,7 @@ function onDateChange(n,dateStr){
   }
   const sel=picker.querySelector('select');
   sel.innerHTML='<option value="">+ Add a session needing coverage...</option>';
-  ACTIVE_SCHEDULE[day].forEach((s,idx)=>{
+  daySlots.forEach((s,idx)=>{
     const view=displaySlot(s, dateStr);
     const opt=document.createElement('option');
     opt.value=idx;
@@ -3027,7 +3093,7 @@ function addSession(n,sessionIdx){
   const dateStr=dayBlock.dataset.date;
   const day=getDayName(dateStr);
   if(!day) return;
-  const session=ACTIVE_SCHEDULE[day][parseInt(sessionIdx)];
+  const session=slotsForDate(day, dateStr)[parseInt(sessionIdx)];
   if(!session) return;
   const list=document.getElementById(`sessions-list-${n}`);
   const avail=getAvailable(day);
@@ -3247,7 +3313,7 @@ function countMyShifts(coach){
   let n=0;
   DAYS_ORDER.forEach((day,i)=>{
     const dateISO=_iso(dateForDay(i));
-    (ACTIVE_SCHEDULE[day]||[]).forEach(s=>{
+    slotsForDate(day, dateISO).forEach(s=>{
       const view=displaySlot(s, dateISO);
       const on=view.coaches.some(c=>c===coach.abbr || c.startsWith(coach.abbr+' ('));
       if(!on) return;
@@ -3314,16 +3380,17 @@ function showMine(){
   let totalSessions=0;
   DAYS_ORDER.forEach(day=>{
     const _dISO=_iso(dateForDay(DAYS_ORDER.indexOf(day)));
-    const sessions=(ACTIVE_SCHEDULE[day]||[])
+    const sessions=slotsForDate(day, _dISO)
       .map(s=>displaySlot(s, _dISO))
       .filter(s=>s.coaches.some(c=>c===coach.abbr || c.startsWith(coach.abbr+' (')));
-    if(!sessions.length) return;
+    const statusHtml=dayStatusHtml(_dISO);
+    if(!sessions.length && !statusHtml) return;
     totalSessions+=sessions.length;
     const workingN=sessions.filter(s=>!s._canceled && (s._needsSub||[]).indexOf(coach.abbr)===-1).length;
     const countLabel=workingN ? `${workingN} session${workingN>1?'s':''}` : 'off';
     const wrap=document.createElement('div');
     wrap.className='day-avail';
-    wrap.innerHTML=`<div class="day-avail-header">${day} <span class="count">${countLabel}</span></div>`;
+    wrap.innerHTML=`<div class="day-avail-header">${day} <span class="count">${countLabel}</span></div>`+(statusHtml||'');
     const tl=document.createElement('div');
     tl.className='timeline';
     sessions.forEach(s=>{
