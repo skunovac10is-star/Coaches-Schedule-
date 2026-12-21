@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v8">
+<meta name="app-version" content="2026-12-21-v9">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2470,10 +2470,12 @@ const COVERAGE_OVERRIDES = [
   // on TT Orange 2 Green, TT Comp, or College Pathway. Stevie D already
   // has a vacation override on this Comp Clinic; keep that line and add
   // Scotty S so both show OFF / needing a sub.
+  // Bella N covers Scotty S (vacation) on both of these Jan 1 clinics.
+  // Scotty stays on the row as OFF (vacation) and no sub is needed.
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
-    original:'Scotty S', needsSub:true, reason:'vacation' },
+    original:'Scotty S', cover:'Bella N', keepOff:true, reason:'vacation' },
   { date:'2027-01-01', time:'5:30-6:30pm', clinic:'Munchkins',
-    original:'Scotty S', needsSub:true, reason:'vacation' },
+    original:'Scotty S', cover:'Bella N', keepOff:true, reason:'vacation' },
   // Sat Jan 2: Munchkins 10-11am, Comp Clinic 11am-12:30pm (one line),
   // and TT Comp 1:30-3:30pm. He is on Saturday TT Comp in FALL_BASE.
   { date:'2027-01-02', time:'10-11am', clinic:'Munchkins',
@@ -2707,6 +2709,7 @@ const TEAM_NOTES = [
   {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.<br>Winter Break Camp: Kris W, Kein W, Shevi A, Anna M, Ahmed A, Joe H<br>Munchkin Camp: Julian C, Bella N, Sean T', start:'2026-12-28', end:'2027-01-03', hideDate:true},
   {who:'Fri, Jan 1 (New Year\'s Day)', what:'Regular clinics resume as scheduled, except College Pathway (8:30–10pm) is off.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
   {who:'Julian C', what:'covers Stevie D (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Bella N', what:'covers Scotty S (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
