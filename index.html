@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v12">
+<meta name="app-version" content="2026-12-21-v13">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1450,7 +1450,10 @@ const FALL_BASE = {
     {time:'11am-12pm',name:'Munchkins',type:'munch',courts:2,coaches:['Laurence P','Shevi A','Jinay S','Sean T','Kein W','Lorie']},
     {time:'12-1:30pm',name:'Comp Clinic',type:'comp',coaches:['Shevi A','Nick F','Stevie D','Kein W','Sean T','Lorie','Jinay S']},
     {time:'2:30-4pm',name:'TT Green 2 Y',type:'tt',courts:1,coaches:['Nick F','Sean T']},
-    {time:'2:30-4:30pm',name:'TT1',type:'tt',courts:7,coaches:['Shevi A','Stevie D','Joe H','Lorie']},
+    // Andrew W is on Sunday TT1 for good starting Sun Jan 3, 2027 (the
+    // first Sunday with clinics after Dec 27). Standing roster add, not a
+    // dated override.
+    {time:'2:30-4:30pm',name:'TT1',type:'tt',courts:7,coaches:['Shevi A','Stevie D','Joe H','Lorie','Andrew W']},
     {time:'5:30-7pm',name:'Adult 2.5-3.0',type:'adult',coaches:['Laurence P','Jinay S']},
     {time:'5:30-7pm',name:'Adult Beginner',type:'adult',courts:1,coaches:['Kein W','Sean T']},
   ]
@@ -2493,6 +2496,9 @@ const COVERAGE_OVERRIDES = [
     original:'Scotty S', cover:'Bella N', keepOff:true, reason:'vacation' },
   { date:'2027-01-03', time:'5:30-7pm', clinic:'Adult 2.5-3.0',
     original:'Scotty S', cover:'Bella N', keepOff:true, reason:'vacation' },
+  // Sun Jan 3 only: Julian C added to Comp Clinic 12-1:30pm as an extra
+  // coach. Bella N's cover for Scotty S on that clinic stays.
+  { date:'2027-01-03', time:'12-1:30pm', clinic:'Comp Clinic', add:'Julian C' },
 ];
 // Dated holiday / closure banners. Shown on the board for that date only.
 // FALL_BASE stays the recurring weekly template.
@@ -2712,6 +2718,7 @@ const TEAM_NOTES = [
   {who:'Bella N', what:'covers Scotty S (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Saturday, January 2 in Munchkins 10-11am, Comp Clinic 11am-12:30pm and TT Comp 1:30-3:30pm (this week only).', start:'2027-01-02', end:'2027-01-02', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Sunday, January 3 in Munchkins 11am-12pm, Comp Clinic 12-1:30pm and Adult 2.5-3.0 5:30-7pm (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
+  {who:'Julian C', what:'added to Comp Clinic 12-1:30pm on Sunday, January 3 (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
