@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v7">
+<meta name="app-version" content="2026-12-21-v8">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2452,10 +2452,14 @@ const COVERAGE_OVERRIDES = [
   // to the Friday clinics that are running.
   { date:'2027-01-01', time:'8:30-10pm', clinic:'College Pathway Clinic',
     canceled:true, reason:'no College Pathway on New Year\'s Day' },
+  // Fri Jan 1: Julian C covers Stevie D (vacation) on both Friday clinics
+  // Stevie is on: Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm. Stevie stays
+  // on the row as OFF (vacation) and no sub is needed for him. Scotty S's
+  // own vacation line on Comp Clinic below still needs a sub.
   { date:'2027-01-01', time:'4-5:30pm', clinic:'Comp Clinic',
-    original:'Stevie D', needsSub:true, reason:'vacation' },
+    original:'Stevie D', cover:'Julian C', keepOff:true, reason:'vacation' },
   { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
-    original:'Stevie D', needsSub:true, reason:'vacation' },
+    original:'Stevie D', cover:'Julian C', keepOff:true, reason:'vacation' },
   // Thu Dec 31 through Sun Jan 3 only: Scotty S is on vacation all day.
   // No cover named, so each running slot he is actually on stays named,
   // shows him OFF (vacation), and needs a sub. Other coaches on those
@@ -2702,6 +2706,7 @@ const TEAM_NOTES = [
   {who:'Sat, Dec 26 & Sun, Dec 27', what:'No clinics. Center open 8:00am–8:00pm. Lessons and court rentals available. (USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.)', start:'2026-12-26', end:'2027-01-03', hideDate:true},
   {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.<br>Winter Break Camp: Kris W, Kein W, Shevi A, Anna M, Ahmed A, Joe H<br>Munchkin Camp: Julian C, Bella N, Sean T', start:'2026-12-28', end:'2027-01-03', hideDate:true},
   {who:'Fri, Jan 1 (New Year\'s Day)', what:'Regular clinics resume as scheduled, except College Pathway (8:30–10pm) is off.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
+  {who:'Julian C', what:'covers Stevie D (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
