@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-21-v6">
+<meta name="app-version" content="2026-12-21-v7">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2501,8 +2501,8 @@ const DATE_DAY_STATUS = {
   '2026-12-31': {kind:'camp', title:'Winter Break Camp - No regular schedule', detail:'Winter Break Camp and Munchkin Camp run 10:00am–3:00pm. Center open 8:00am–8:00pm. New Year\'s Eve. No evening clinics.'},
   '2027-01-01': {kind:'partial', title:'Regular clinics resume', detail:'New Year\'s Day. Regular clinics run as scheduled, except the 8:30–10pm College Pathway Clinic is OFF. No sub needed for College Pathway.'},
 };
-// Extra dated sessions that are not on FALL_BASE. Camp rows appear above the
-// canceled regular clinics so My Schedule and the weekly board both show them.
+// Extra dated sessions that are not on FALL_BASE. On camp days these are the
+// only sessions shown; canceled regular clinics are omitted from the board.
 const _WINTER_BREAK_CAMP = {time:'10am-3pm', name:'Winter Break Camp', type:'comp', coaches:['Kris W','Kein W','Shevi A','Anna M','Ahmed A','Joe H']};
 const _MUNCHKIN_CAMP = {time:'10am-3pm', name:'Munchkin Camp', type:'munch', coaches:['Julian C','Bella N','Sean T']};
 const DATE_EXTRA_SLOTS = {
@@ -2638,6 +2638,10 @@ function displaySlot(slot, dateISO){
 }
 function slotsForDate(dayName, dateISO){
   const extras = (DATE_EXTRA_SLOTS[dateISO]||[]).map(s=>Object.assign({}, s, {coaches:(s.coaches||[]).slice()}));
+  // Camp days show only the dated camp cards. Regular clinics stay canceled in
+  // COVERAGE_OVERRIDES, but they are omitted from the board and My Schedule.
+  // FALL_BASE is unchanged, so normal weeks stay on the recurring template.
+  if(DATE_EXTRA_SLOTS[dateISO]) return extras;
   return extras.concat(ACTIVE_SCHEDULE[dayName]||[]);
 }
 function dayStatusHtml(dateISO){
