@@ -151,16 +151,34 @@ body{padding-left:240px;padding-top:58px}
   .panel{padding:0;max-width:none}
   .t-row{break-inside:avoid;page-break-inside:avoid}
 }
-.team-notes{background:#FFF7DB;border:1px solid #F0D97A;border-left:3px solid #C9A227;border-radius:var(--rlg);padding:.85rem 1rem;margin-bottom:1rem}
-.tn-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+/* Team notes: one card per date, colored to match that date's day pill. */
+.team-notes{background:#fff;border:1px solid #E7E9EE;border-radius:14px;padding:.9rem;margin-bottom:1rem}
+.tn-head{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
 .tn-icon{font-size:14px}
-.tn-title{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#6B4B00}
-.tn-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
-.tn-list li{font-size:13px;color:#3a2a00;line-height:1.45;padding-left:14px;position:relative}
-.tn-list li::before{content:"•";position:absolute;left:2px;color:#C9A227;font-weight:700}
-.tn-who{font-weight:600;color:#1a1a1a}
-.tn-date{color:#6B4B00;font-weight:500}
-@media (max-width:640px){.team-notes{padding:.75rem .9rem}.tn-list li{font-size:12.5px}}
+.tn-title{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#3D4450}
+.tn-count{margin-left:auto;font-size:11px;font-weight:700;color:#6b7680;background:#F1F3F6;border-radius:999px;padding:3px 9px}
+.tn-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.tn-group{--tn-c:#5C6670;--tn-bg:#F6F7F9;--tn-bd:#E2E5EA;--tn-ink:#2B3138;display:flex;gap:12px;align-items:stretch;background:var(--tn-bg);border:1px solid var(--tn-bd);border-radius:12px;padding:10px 12px 10px 10px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tn-group:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,18,28,.08)}
+.tn-group.tone-eve{--tn-c:#E0863A;--tn-bg:#FFF4E8;--tn-bd:#F6D3B1;--tn-ink:#9A4E0A}
+.tn-group.tone-xmas{--tn-c:#C0392B;--tn-bg:#FDECEA;--tn-bd:#F3C4BE;--tn-ink:#8C1D13}
+.tn-group.tone-camp{--tn-c:#2F6FBF;--tn-bg:#EAF3FC;--tn-bd:#BFD6EF;--tn-ink:#0C447C}
+.tn-group.tone-resume{--tn-c:#16A34A;--tn-bg:#EEF9F1;--tn-bd:#BFE5CB;--tn-ink:#14532D}
+.tn-badge{flex:0 0 58px;background:var(--tn-c);color:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7px 4px;line-height:1.05}
+.tn-badge .tb-mon{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;opacity:.9}
+.tn-badge .tb-day{font-size:20px;font-weight:800;margin:2px 0;white-space:nowrap}
+.tn-badge .tb-day.tb-range{font-size:15px}
+.tn-badge .tb-dow{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.9;white-space:nowrap}
+.tn-items{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.tn-when{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:800;color:var(--tn-ink);line-height:1.3}
+.tn-when .tn-now{background:var(--tn-c);color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.tn-when .tn-go{margin-left:auto;font-size:11px;font-weight:700;opacity:.7}
+.tn-item{font-size:13px;color:#2B3138;line-height:1.45}
+.tn-item+.tn-item{border-top:1px dashed var(--tn-bd);padding-top:7px}
+.tn-item .tn-who{display:block;font-weight:700;color:var(--tn-ink);margin-bottom:1px}
+.tn-item .tn-person{display:inline-block;font-weight:700;color:var(--tn-ink);background:#fff;border:1px solid var(--tn-bd);border-radius:999px;padding:0 8px;margin-right:4px;font-size:12px;line-height:1.6}
+.tn-date{color:var(--tn-ink);font-weight:600}
+@media (max-width:640px){.team-notes{padding:.75rem}.tn-group{gap:10px;padding:9px 10px 9px 9px}.tn-badge{flex-basis:50px}.tn-badge .tb-day{font-size:18px}.tn-badge .tb-day.tb-range{font-size:13px}.tn-item{font-size:12.5px}.tn-when .tn-go{display:none}}
 .week-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:6px 4px}
 .wn-btn{appearance:none;border:1.5px solid var(--gray-200);background:#fff;color:var(--gray-700);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .12s}
 .wn-btn:hover:not(:disabled){border-color:var(--black);color:var(--black)}
@@ -497,6 +515,12 @@ body{background:var(--lp-bg) !important}
 .dtab.holiday-camp.active{background:#2F6FBF !important;border-color:#2F6FBF !important;color:#fff !important;box-shadow:0 6px 18px rgba(47,111,191,.28) !important}
 .dtab.holiday-camp.active .dt-name,.dtab.holiday-camp.active .dt-date{color:#fff !important}
 
+.dtab.holiday-resume{border-color:#16A34A !important;background:#EEF9F1 !important;color:#14532D !important}
+.dtab.holiday-resume .dt-name{color:#15803D !important;opacity:1}
+.dtab.holiday-resume .dt-date{color:#16A34A !important}
+.dtab.holiday-resume.active{background:#16A34A !important;border-color:#16A34A !important;color:#fff !important;box-shadow:0 6px 18px rgba(22,163,74,.28) !important}
+.dtab.holiday-resume.active .dt-name,.dtab.holiday-resume.active .dt-date{color:#fff !important}
+
 /* Coach chips: crisper with subtle border */
 .chip{border:1px solid transparent;font-weight:600}
 .chip-pro{background:#EAF2FC !important;color:#0C447C !important;border-color:#CFE2F7 !important}
@@ -746,7 +770,7 @@ body{background:var(--lp-bg) !important}
     <button class="ab-btn ab-exit" onclick="exitAdmin()">Exit admin</button>
   </div>
   <div class="team-notes" id="team-notes" style="display:none">
-    <div class="tn-head"><span class="tn-icon">📌</span><span class="tn-title">Team notes</span></div>
+    <div class="tn-head"><span class="tn-icon">📌</span><span class="tn-title">Team notes</span><span class="tn-count" id="tn-count"></span></div>
     <ul class="tn-list" id="tn-list"></ul>
   </div>
   <div class="week-nav" id="week-nav">
@@ -2711,18 +2735,20 @@ function workedCount(s){
 // note: { who:'Name', what:'on vacation' | 'away' | ..., start:'YYYY-MM-DD', end:'YYYY-MM-DD' }
 // Notes auto-hide after `end` passes.
 // weekOf:'YYYY-MM-DD' (the Monday) shows the note only while that week is on screen.
+// through:'YYYY-MM-DD' (optional) is the last day the note is about, for the date badge.
+// Notes are grouped by start date and colored to match that date's day pill (dateTone).
 const TEAM_NOTES = [
   {who:'Thu, Dec 24 (Christmas Eve)', what:'No clinics. Center open 8:00am–4:00pm.', start:'2026-12-24', end:'2027-01-03', hideDate:true},
   {who:'Fri, Dec 25 (Christmas Day)', what:'Center closed. No clinics.', start:'2026-12-25', end:'2027-01-03', hideDate:true},
-  {who:'Sat, Dec 26 & Sun, Dec 27', what:'No clinics. Center open 8:00am–8:00pm. Lessons and court rentals available. (USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.)', start:'2026-12-26', end:'2027-01-03', hideDate:true},
-  {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.<br>Winter Break Camp: Kris W, Kein W, Shevi A, Ahmed A, Joe H, Julian C, Andrew W, Lorie<br>Munchkin Camp: Bella N, Sean T, Anna M', start:'2026-12-28', end:'2027-01-03', hideDate:true},
+  {who:'Sat, Dec 26 & Sun, Dec 27', what:'No clinics. Center open 8:00am–8:00pm. Lessons and court rentals available. (USTA Boys/Girls 12s L5 Open at LEGACY Dec 27–28.)', start:'2026-12-26', through:'2026-12-27', end:'2027-01-03', hideDate:true},
+  {who:'Mon, Dec 28 – Thu, Dec 31 (New Year\'s Eve)', what:'No regular clinics (evening clinics off too). Winter Break Camp and Munchkin Camp run 10:00am–3:00pm each day. Center open 8:00am–8:00pm.<br>Winter Break Camp: Kris W, Kein W, Shevi A, Ahmed A, Joe H, Julian C, Andrew W, Lorie<br>Munchkin Camp: Bella N, Sean T, Anna M', start:'2026-12-28', through:'2026-12-31', end:'2027-01-03', hideDate:true},
   {who:'Fri, Jan 1 (New Year\'s Day)', what:'Regular clinics resume as scheduled, except College Pathway (8:30–10pm) is off.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
   {who:'Julian C', what:'covers Stevie D (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and TT Comp 6:30-8:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Friday, January 1 in Comp Clinic 4-5:30pm and Munchkins 5:30-6:30pm (this week only).', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Saturday, January 2 in Munchkins 10-11am, Comp Clinic 11am-12:30pm and TT Comp 1:30-3:30pm (this week only).', start:'2027-01-02', end:'2027-01-02', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S (vacation) on Sunday, January 3 in Munchkins 11am-12pm, Comp Clinic 12-1:30pm and Adult 2.5-3.0 5:30-7pm (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Julian C', what:'added to Comp Clinic 12-1:30pm and TT1 2:30-4:30pm on Sunday, January 3 (this week only).', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
-  {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', end:'2027-01-03', hideDate:true},
+  {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', through:'2027-01-03', end:'2027-01-03', hideDate:true},
 ];
 // Every team note is mirrored into What's New as an Alert so nothing gets lost.
 (function(){
@@ -2741,22 +2767,83 @@ function fmtNoteRange(s, e){
   if(s===e) return `${sd.getMonth()+1}/${sd.getDate()}`;
   return `${sd.getMonth()+1}/${sd.getDate()} to ${ed.getMonth()+1}/${ed.getDate()}`;
 }
+// One color per date, shared by the day pills and the team notes.
+// eve = orange, xmas = red, camp = blue, resume = green. '' = default look.
+const DATE_TONES = {
+  '2026-12-24':'eve', '2026-12-25':'xmas', '2026-12-26':'eve', '2026-12-27':'eve',
+  '2026-12-28':'camp', '2026-12-29':'camp', '2026-12-30':'camp', '2026-12-31':'camp',
+  '2027-01-01':'resume', '2027-01-02':'resume', '2027-01-03':'resume',
+};
+function dateTone(iso){ return DATE_TONES[iso] || ''; }
 function renderTeamNotes(){
   const wrap=document.getElementById('team-notes');
   const list=document.getElementById('tn-list');
   if(!wrap||!list) return;
   const today=new Date(); today.setHours(0,0,0,0);
+  const todayISO=_iso(today);
+  const tmr=new Date(today); tmr.setDate(tmr.getDate()+1);
+  const tmrISO=_iso(tmr);
   const viewing=_iso(WEEK_START);
   const active=TEAM_NOTES.filter(n=>{
     if(n.weekOf) return n.weekOf===viewing;
     return new Date(n.end+'T23:59:59')>=today;
   }).sort((a,b)=>a.start.localeCompare(b.start));
-  if(!active.length){ wrap.style.display='none'; return; }
+  const cnt=document.getElementById('tn-count');
+  if(!active.length){ wrap.style.display='none'; if(cnt) cnt.textContent=''; return; }
   wrap.style.display='block';
-  list.innerHTML=active.map(n=>{
-    const dateBit = n.hideDate ? '' : ` <span class="tn-date">${fmtNoteRange(n.start,n.end)}</span>`;
-    return `<li><span class="tn-who">${n.who}</span>${dateBit} ${n.what}</li>`;
+  // Group by start date. Date notes (hideDate) lead each group, people after.
+  const groups=[];
+  active.forEach(n=>{
+    let g=groups.find(x=>x.start===n.start);
+    if(!g){ g={start:n.start, through:n.start, notes:[]}; groups.push(g); }
+    const last=n.through||n.start;
+    if(last>g.through) g.through=last;
+    g.notes.push(n);
+  });
+  groups.forEach(g=>g.notes.sort((a,b)=>(b.hideDate?1:0)-(a.hideDate?1:0)));
+  const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const d=iso=>new Date(iso+'T12:00:00');
+  if(cnt) cnt.textContent = `${active.length} ${active.length===1?'note':'notes'}`;
+  list.innerHTML=groups.map(g=>{
+    const s=d(g.start), e=d(g.through), multi=g.through!==g.start;
+    const sameMonth=s.getMonth()===e.getMonth();
+    const mon = multi && !sameMonth ? `${MON[s.getMonth()]}–${MON[e.getMonth()]}` : MON[s.getMonth()];
+    const day = multi ? `${s.getDate()}–${e.getDate()}` : `${s.getDate()}`;
+    const dow = multi ? `${DOW[s.getDay()]}–${DOW[e.getDay()]}` : DOW[s.getDay()];
+    const tone=dateTone(g.start);
+    const isNow = todayISO>=g.start && todayISO<=g.through;
+    const isTmr = !isNow && tmrISO===g.start;
+    const nowTag = isNow ? '<span class="tn-now">Today</span>' : isTmr ? '<span class="tn-now">Tomorrow</span>' : '';
+    const whenTxt = multi
+      ? `${DOW[s.getDay()]}, ${MON[s.getMonth()]} ${s.getDate()} to ${DOW[e.getDay()]}, ${MON[e.getMonth()]} ${e.getDate()}`
+      : `${DOW[s.getDay()]}, ${MON[s.getMonth()]} ${s.getDate()}`;
+    // A date note's own label (e.g. "Thu, Dec 24 (Christmas Eve)") becomes the card heading.
+    const lead = g.notes[0].hideDate ? g.notes[0] : null;
+    const heading = lead ? lead.who : whenTxt;
+    const items=g.notes.map(n=>{
+      if(n===lead) return `<div class="tn-item">${n.what}</div>`;
+      if(n.hideDate) return `<div class="tn-item"><span class="tn-who">${n.who}</span>${n.what}</div>`;
+      const dateBit = n.weekOf ? '' : ` <span class="tn-date">${fmtNoteRange(n.start,n.end)}</span>`;
+      return `<div class="tn-item"><span class="tn-person">${n.who}</span>${dateBit} ${n.what}</div>`;
+    }).join('');
+    return `<li class="tn-group${tone?' tone-'+tone:''}" data-date="${g.start}" title="Show this day on the schedule">`
+      + `<div class="tn-badge"><span class="tb-mon">${mon}</span><span class="tb-day${multi?' tb-range':''}">${day}</span><span class="tb-dow">${dow}</span></div>`
+      + `<div class="tn-items"><div class="tn-when">${nowTag}<span>${heading}</span><span class="tn-go">View day ›</span></div>${items}</div></li>`;
   }).join('');
+  list.querySelectorAll('.tn-group').forEach(li=>li.addEventListener('click',()=>goToNoteDate(li.dataset.date)));
+}
+// Tapping a note opens that day on the weekly board (this week or next week).
+function goToNoteDate(iso){
+  const target=new Date(iso+'T00:00:00');
+  const base=new Date(WEEK_START_BASE); base.setHours(0,0,0,0);
+  const diff=Math.round((target-base)/864e5);
+  if(diff<0) return;
+  const wk=Math.floor(diff/7);
+  if(wk>1) return;
+  if(wk!==weekOffset && typeof changeWeek==='function') changeWeek(wk-weekOffset);
+  const tab=document.querySelector(`#sched-day-tabs .dtab[data-day="${DAYS_ORDER[diff%7]}"]`);
+  if(tab){ tab.click(); tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); }
 }
 
 // Week of May 11, 2026 (Mon) — Session 3 Week 9
@@ -2869,7 +2956,8 @@ function buildSchedTabs(){
     const activeDay = isFuture ? 'Monday' : todayName;
     const dt=dateForDay(i);
     const iso=_iso(dt);
-    const holidayCls = (iso==='2026-12-24' || iso==='2026-12-26' || iso==='2026-12-27') ? ' holiday-eve' : iso==='2026-12-25' ? ' holiday-xmas' : (iso==='2026-12-28' || iso==='2026-12-29' || iso==='2026-12-30' || iso==='2026-12-31') ? ' holiday-camp' : '';
+    const tone = dateTone(iso);
+    const holidayCls = tone ? ` holiday-${tone}` : '';
     t.className='dtab'+(d===activeDay?' active':'')+(isFuture?' future':'')+holidayCls;
     t.dataset.day=d;
     const nameLabel = isFuture ? `${MONTHS_SHORT[dt.getMonth()].toUpperCase()} ${d.slice(0,3)}` : d.slice(0,3);
