@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-25-v1">
+<meta name="app-version" content="2026-12-26-v1">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2401,6 +2401,11 @@ function absentFor(dateISO, clinic){
 // actually on that clinic.
 // { date:'YYYY-MM-DD', time:'4-5:30pm', clinic:'TT Orange 2 Green',
 //   original:'Andrew W', alsoOff:['Nick F'], cover:'Kris W', keepOff:true }
+// No cover named, but other coaches already on the clinic cover it.
+// keepOff without `cover` or needsSub: the coach stays on the row as OFF
+// and the slot is not flagged as needing a sub.
+// { date:'YYYY-MM-DD', time:'11am-12pm', clinic:'Munchkins',
+//   original:'Scotty S', keepOff:true, reason:'vacation' }
 // No cover named — leave `cover` off and set needsSub:true. The coach stays
 // on the row, marked OFF, and the slot is flagged
 // "Name OFF (reason), needs sub (this week only)".
@@ -2539,6 +2544,20 @@ const COVERAGE_OVERRIDES = [
   // Sun Jan 3 only: Julian C also added to TT1 2:30-4:30pm, alongside
   // Andrew W's standing Sunday spot.
   { date:'2027-01-03', time:'2:30-4:30pm', clinic:'TT1', add:'Julian C' },
+  // Sun Jan 17 only: Scotty S is on vacation all day. No cover named
+  // ("still looking"), but all three Sunday clinics already have other
+  // coaches on them, so he stays on the row as OFF (vacation) and no sub
+  // is needed. keepOff without a cover, matching the OFF / no-sub
+  // convention used when a slot is already covered. Other coaches on
+  // those slots stay. He is on Adult 2.5-3.0, not Adult Beginner, so
+  // there is no Adult Beginner override. He is not on TT1 or TT Green 2 Y.
+  // FALL_BASE is unchanged.
+  { date:'2027-01-17', time:'11am-12pm', clinic:'Munchkins',
+    original:'Scotty S', keepOff:true, reason:'vacation' },
+  { date:'2027-01-17', time:'12-1:30pm', clinic:'Comp Clinic',
+    original:'Scotty S', keepOff:true, reason:'vacation' },
+  { date:'2027-01-17', time:'5:30-7pm', clinic:'Adult 2.5-3.0',
+    original:'Scotty S', keepOff:true, reason:'vacation' },
   // Thu Jan 21 through Sun Jan 24, and Thu Jan 28 through Sun Jan 31 only:
   // Scotty S is on vacation all day. No cover named, so each slot he is
   // actually on stays named, shows him OFF (vacation), and needs a sub.
@@ -2676,6 +2695,12 @@ function _coverChangeText(o){
   const why = o.reason ? ` (${o.reason})` : '';
   return `Coverage change (this week only): ${o.cover}. for ${who}${why}`;
 }
+function _offNoSubText(o){
+  if(o.note) return o.note;
+  const who = o.original || 'Coach';
+  const why = o.reason ? ` (${o.reason})` : '';
+  return `${who} OFF${why} (this week only)`;
+}
 function applyCoverageOverrides(slot, dateISO){
   const hits = coverageOverridesFor(dateISO, slot);
   if(!hits.length) return { coaches: slot.coaches.slice(), notes: [], needsSub: [], coveredOff: [], canceled: false };
@@ -2707,15 +2732,23 @@ function applyCoverageOverrides(slot, dateISO){
     }
     // Cover stays on the row with the people they are covering, who remain
     // named and marked OFF. Do not add the cover if none of them are scheduled.
-    if(o.keepOff && String(o.cover||'').trim()){
+    // keepOff with no cover: remaining coaches already on the clinic cover
+    // it, so the off coach is marked OFF and the slot is not flagged as
+    // needing a sub.
+    if(o.keepOff){
       const present = _offNames(o).filter(name=>coaches.indexOf(name)>-1);
       if(!present.length) return;
       present.forEach(name=>{
         if(needsSub.indexOf(name)===-1) needsSub.push(name);
         if(coveredOff.indexOf(name)===-1) coveredOff.push(name);
       });
-      if(coaches.indexOf(o.cover)===-1) coaches.push(o.cover);
-      notes.push(_coverChangeText(o));
+      const cover = String(o.cover||'').trim();
+      if(cover){
+        if(coaches.indexOf(cover)===-1) coaches.push(cover);
+        notes.push(_coverChangeText(o));
+      } else {
+        notes.push(_offNoSubText(o));
+      }
       return;
     }
     // No named cover must not drop the coach or print a blank " . for Name".
@@ -2820,6 +2853,7 @@ const TEAM_NOTES = [
   {who:'Bella N', what:'covers Scotty S.', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Julian C', what:'added for the day.', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Sat, Jan 2 & Sun, Jan 3', what:'Regular clinics resume as scheduled.', start:'2027-01-02', through:'2027-01-03', end:'2027-01-03', hideDate:true},
+  {who:'Scotty S', what:'on vacation Sun Jan 17 (this week only). All three clinics already have other coaches on them, so no sub is needed.', start:'2027-01-17', end:'2027-01-17', weekOf:'2027-01-11'},
   {who:'Scotty S', what:'on vacation Thu Jan 21 through Sun Jan 24 (this week only). No cover named, so every slot needs a sub.', start:'2027-01-21', through:'2027-01-24', end:'2027-01-24', weekOf:'2027-01-18'},
   {who:'Scotty S', what:'on vacation Thu Jan 28 through Sun Jan 31 (this week only). No cover named, so every slot needs a sub.', start:'2027-01-28', through:'2027-01-31', end:'2027-01-31', weekOf:'2027-01-25'},
 ];
