@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026-12-30-v1">
+<meta name="app-version" content="2027-01-01-v1">
 <title>LEGACY YTE — Weekly Schedule</title>
 <meta name="theme-color" content="#19171D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2521,6 +2521,19 @@ const COVERAGE_OVERRIDES = [
     original:'Scotty S', cover:'Bella N', keepOff:true, reason:'vacation' },
   { date:'2027-01-01', time:'5:30-6:30pm', clinic:'Munchkins',
     original:'Scotty S', cover:'Bella N', keepOff:true, reason:'vacation' },
+  // Fri Jan 1 only: Nick F is out sick all day. He is on two Friday
+  // slots: 4-5:30pm TT Orange 2 Green (with Andrew W) and 6:30-8:30pm
+  // TT Comp. Tauheed B (Coach T on the board) covers both. Nick stays
+  // on those rows as OFF (sick) and no sub is needed. Andrew W stays
+  // on Orange 2 Green. TT Comp is already staffed (Ahmed A, Andrew W,
+  // Joe H, Kein W, Shevi A, Anna M, and Julian C covering Stevie D),
+  // so a second form line that said "still looking" does not add a
+  // needs-sub flag. College Pathway is already canceled. Do not edit
+  // FALL_BASE.
+  { date:'2027-01-01', time:'4-5:30pm', clinic:'TT Orange 2 Green',
+    original:'Nick F', cover:'Coach T', keepOff:true, reason:'sick' },
+  { date:'2027-01-01', time:'6:30-8:30pm', clinic:'TT Comp',
+    original:'Nick F', cover:'Coach T', keepOff:true, reason:'sick' },
   // Sat Jan 2: Bella N covers Scotty S on all three. Munchkins 10-11am, Comp Clinic 11am-12:30pm (one line),
   // and TT Comp 1:30-3:30pm. He is on Saturday TT Comp in FALL_BASE.
   { date:'2027-01-02', time:'10-11am', clinic:'Munchkins',
@@ -2849,6 +2862,7 @@ const TEAM_NOTES = [
   {who:'Fri, Jan 1 (New Year\'s Day)', what:'No College Pathway.', start:'2027-01-01', end:'2027-01-03', hideDate:true},
   {who:'Julian C', what:'covers Stevie D.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
+  {who:'Coach T', what:'covers Nick F.', start:'2027-01-01', end:'2027-01-01', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S.', start:'2027-01-02', end:'2027-01-02', weekOf:'2026-12-28'},
   {who:'Bella N', what:'covers Scotty S.', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
   {who:'Julian C', what:'added for the day.', start:'2027-01-03', end:'2027-01-03', weekOf:'2026-12-28'},
